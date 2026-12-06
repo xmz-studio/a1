@@ -2,6 +2,9 @@
 #pragma once
 #include <string>
 
+#define _a1_log_target a1ctl
+#include <a1/core/log.hpp>
+
 #include <a1/core/config.hpp>
 #include <a1/core/a1cfg.hpp>
 #include <a1/core/myini.hpp>
@@ -25,11 +28,16 @@ namespace a1ctl {
 
     inline void init_config() {
         a1::config::jb_path g_jb;
-        if (!xmz::aux::path_exist(g_jb.a1_dir)) xmz::fs::mkdir(g_jb.a1_dir);
-        if (!xmz::aux::is_dir(g_jb.a1config)) xmz::fs::mkdir(g_jb.a1config);
-        if (!xmz::aux::is_dir(g_jb.bak_d)) xmz::fs::mkdir(g_jb.bak_d);
-        if (!xmz::aux::is_file(g_jb.high_f)) xmz::fs::writefile(a1::coreapi::lists::high, g_jb.high_f);
-        if (!xmz::aux::is_file(g_jb.low_f)) xmz::fs::writefile(a1::coreapi::lists::low, g_jb.low_f);
+        if (!xmz::aux::path_exist(g_jb.a1_dir))
+			xmz::fs::mkdir(g_jb.a1_dir);
+        if (!xmz::aux::is_dir(g_jb.a1config))
+			xmz::fs::mkdir(g_jb.a1config);
+        if (!xmz::aux::is_dir(g_jb.bak_d))
+			xmz::fs::mkdir(g_jb.bak_d);
+        if (!xmz::aux::is_file(g_jb.high_f))
+			xmz::fs::writefile(a1::coreapi::lists::high, g_jb.high_f);
+        if (!xmz::aux::is_file(g_jb.low_f))
+			xmz::fs::writefile(a1::coreapi::lists::low, g_jb.low_f);
         if (!xmz::aux::is_file(g_jb.custom_f)) {
             xmz::fs::writefile(R"(#custom priority format: process_name = value
 #value range: 0-99 (Jetsam 0 = Nice -20, Jetsam 39 = Nice 19)
@@ -57,17 +65,19 @@ namespace a1ctl {
 
         if (auto_apply == true) {
             if (check_config_conflict() == 1) {
-                xmz::log::error("configuration conflict, automatic application has stopped");
+                a1_err_log("configuration conflict, automatic application has stopped");
                 return;
             } else {
-                xmz::log::info("automatic application is taking effect...");
+                a1_log("automatic application is taking effect...");
                 a1::kill_pid();
                 sleep(2);
             }
         }
 
-        if (loop == true || auto_adjust == true || scheduled_guard == true) start_a1_service();
-        else xmz::log::warn("A1 is not started");
+        if (loop == true || auto_adjust == true || scheduled_guard == true)
+			start_a1_service();
+        else
+			a1_err_log("a1 is not started");
     }
 
     inline int check_config_conflict() {
@@ -75,8 +85,8 @@ namespace a1ctl {
         a1::ini::ini_parser pini;
         std::string config_file = g_jb.a1config + "/config.ini";
         if (!xmz::aux::is_file(config_file)) {
-            xmz::log::warn("file:", config_file, "not exist!");
-            xmz::log::warn("The default configuration has been automatically created");
+            a1_err_log("file: ", config_file, "not exist!");
+            a1_err_log("the default configuration has been automatically created");
             xmz::fs::writefile(a1::coreapi::cfg_text, config_file);
         }
 
@@ -86,29 +96,30 @@ namespace a1ctl {
         bool scheduled_guard = pini.get_bool("", "scheduled_guard", false);
         int conflicts = 0;
         if (loop_mode == true && auto_adjust == true) {
-            xmz::log::warn("loop_mode and auto_adjust cannot be turned on at the same time!");
+            a1_err_log("loop_mode and auto_adjust cannot be turned on at the same time!");
             conflicts++;
         }
 
         if (loop_mode == true && scheduled_guard == true) {
-            xmz::log::warn("loop_mode and scheduled_guard cannot be turned on at the same time!");
+            a1_err_log("loop_mode and scheduled_guard cannot be turned on at the same time!");
             conflicts++;
         }
 
         if (auto_adjust == true && scheduled_guard == true) {
-            xmz::log::warn("auto_adjust and scheduled_guard cannot be turned on at the same time!");
+            a1_err_log("auto_adjust and scheduled_guard cannot be turned on at the same time!");
             conflicts++;
         }
 
         if (conflicts != 0) {
-            xmz::log::warn("It is recommended to adjust the configuration to prevent conflicts.");
+            a1_err_log("it is recommended to adjust the configuration to prevent conflicts.");
             return 1;
         }
 
         return 0;
     }
 
-    inline int check_a1_running() { if (a1::bin::bundle_pid("cxxa1") == -1) return 1; else return 0; }
+    inline int check_a1_running()
+	{ if (a1::bin::bundle_pid("cxxa1") == -1) return 1; else return 0; }
 
     inline int check_if_should_run_a1() {
         a1::config::jb_path g_jb;
@@ -149,7 +160,10 @@ namespace a1ctl {
                     return outcfg;
                 }
             };
-            if (check_a1_running() == 0) { xmz::println("A1 is running"); } else { xmz::println("A1 is not running"); }
+            if (check_a1_running() == 0)
+				xmz::println("a1 is running");
+			else
+				xmz::println("a1 is not running");
             xmz::println("configuration status:");
             xmz::println("    ", auxoutcfg("loop_mode", loop));
             xmz::println("    ", auxoutcfg("auto_adjust", auto_adjust));
@@ -161,7 +175,7 @@ namespace a1ctl {
             xmz::println("    ", auxoutcfg("lock_use", lock_use));
             check_config_conflict();
         } else {
-            xmz::log::error("file:", config_file, "not exist");
+            a1_err_log("file: ", config_file, "not exist");
             return;
         }
     }
@@ -172,3 +186,4 @@ namespace a1ctl {
         else                                    return 1;
     }
 } /* namespace a1ctl */
+

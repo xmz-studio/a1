@@ -4,7 +4,9 @@
 
 #include <libxmz/fs.hpp>
 #include <libxmz/io.hpp>
-#include <libxmz/log.hpp>
+
+#define _a1_log_target a1mod
+#include <a1/core/log.hpp>
 
 #include <a1/core/mod/a1mod_config.hpp>
 #include <a1/core/mod/a1mod_version.hpp>
@@ -31,15 +33,15 @@ inline std::string help_text(const std::string& myself) {
 
 a1ctl::lock_manager g_lock_mgr;
 inline void signal_handler(int sig) {
-    xmz::log::info("received the signal", sig, "is cleaning up and exiting...");
+    a1_log("received the signal", sig, "is cleaning up and exiting...");
     g_lock_mgr.release();
     exit(sig);
 }
 
 int main(int argc, char *argv[]) {
     if (std::getenv("jb") == nullptr) {
-        xmz::log::warn("A1Mod need set jb env value!");
-        xmz::log::info("Use a1mod status, not cxxa1mod");
+        a1_err_log("a1mod need set jb env value!");
+        a1_log("use a1mod status, not cxxa1mod");
         return 1;
     }
 
@@ -71,28 +73,28 @@ int main(int argc, char *argv[]) {
     } else if (cmd == "init") {
         a1mod::init_system(cfg, g_jb);
     } else if (cmd == "install" || cmd == "i") {
-        if (!check_opt(argv[2])) { xmz::log::error("the kit id cannot be empty."); return 1; }
+        if (!check_opt(argv[2])) { a1_err_log("the kit id cannot be empty"); return 1; }
         a1mod::install(argv[2]);
     } else if (cmd == "remove" || cmd == "r") {
-        if (!check_opt(argv[2])) { xmz::log::error("the kit id cannot be empty."); return 1; }
+        if (!check_opt(argv[2])) { a1_err_log("the kit id cannot be empty"); return 1; }
         a1mod::remove(argv[2]);
     } else if (cmd == "list" || cmd == "l") {
         a1mod::list_modules();
     } else if (cmd == "enable") {
-        if (!check_opt(argv[2])) { xmz::log::error("the kit id cannot be empty."); return 1; }
+        if (!check_opt(argv[2])) { a1_err_log("the kit id cannot be empty"); return 1; }
         check_opt(argv[2]);
         a1mod::enable_module(argv[2]);
     } else if (cmd == "disable") {
         a1mod::disable_module(argv[2]);
     } else if (cmd == "package" || cmd == "pack") {
-        if (!check_opt(argv[2])) { xmz::log::error("the catalog cannot be empty."); return 1; }
-        if (!check_opt(argv[3])) { xmz::log::error("the name cannot be empty."); return 1; }
+        if (!check_opt(argv[2])) { a1_err_log("the catalog cannot be empty"); return 1; }
+        if (!check_opt(argv[3])) { a1_err_log("the name cannot be empty"); return 1; }
         a1mod::package_module(argv[2], argv[3]);
     } else if (cmd == "version" || cmd == "V") {
         xmz::println("A1Mod Version:", a1::version::a1mod);
     } else {
-        xmz::log::error("unknown command: ", cmd);
-        xmz::log::info("use 'a1mod help' to view help");
+        a1_err_log("unknown command: ", cmd);
+        a1_log("use 'a1mod help' to view help");
         return 1;
     }
     g_lock_mgr.release();

@@ -2,9 +2,14 @@
 #pragma once
 #include <cstring>
 #include <string>
+
+#define _a1_log_target a1
+#include <a1/core/log.hpp>
+
 #include <a1/core/a1core.hpp>
 #include <a1/core/set_defaults.hpp>
 #include <a1/core/mod/lua/a1mod_luarun.hpp>
+
 #include <libxmz/io.hpp>
 #include <libxmz/aux.hpp>
 #include <libxmz/fs.hpp>
@@ -90,7 +95,7 @@ inline void optimize_system() {
                     " processes to priority " + std::to_string(config.high_priority));
         xmz::println("");
     } else {
-        xmz::log::warn("No high priority processes defined");
+        a1_err_log("no high priority processes defined");
         xmz::println("");
     }
     // apply low priority list
@@ -120,7 +125,7 @@ inline void optimize_system() {
                     " processes to priority " + std::to_string(config.low_priority));
         xmz::println("");
     } else {
-        xmz::log::warn("No low priority processes defined");
+        a1_err_log("no low priority processes defined");
         xmz::println("");
     }
     // apply custom priority

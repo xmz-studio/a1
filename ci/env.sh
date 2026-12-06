@@ -60,18 +60,18 @@ export CXXFLAGS="\
   -target arm64-apple-ios15 \
   -miphoneos-version-min=15 \
   -isysroot ${SDKROOT} \
-  -std=c++17 -O2 -march=armv8 \
+  -O2 -march=armv8-a \
   -framework Foundation -framework Security \
-  -F${SDKROOT}/System/Library/PrivateFrameworks \
-  -I${SDKROOT}/usr/include \
-  -I${SDKROOT}/usr/include/c++ \
-  -I${cxxa1_src_path} -I. -Isrc/cxxa1 -Isrc/bin/bundle -Isrc/bin -I${src_path}/gui -I${src_path}/cxxa1 -I${src_path}/bin -I${src_path} \
+  -I${cxxa1_src_path} -I. -Isrc/cxxa1 -Isrc/bin/bundle -Isrc/bin -I${src_path}/gui -I${src_path}/cxxa1 -I${src_path}/bin -I${src_path} -I${src_path}/bin/ui \
   -Ilibs/libxmz -Ilibs/lua \
   -I$(cd $(dirname "${BASH_SOURCE[0]}") && pwd)/../libs -Ilibs \
   -I$(cd $(dirname "${BASH_SOURCE[0]}") && pwd)/../libs/libxmz \
   -I$(cd $(dirname "${BASH_SOURCE[0]}") && pwd)/../libs/lua \
   -I${jb}/usr/include -I${jb}/usr/local/include \
   -I${src_path}/bin/bundle -I${cxxa1_src_path}/../.. \
+  -F${SDKROOT}/System/Library/PrivateFrameworks \
+  -I${SDKROOT}/usr/include \
+  -I${SDKROOT}/usr/include/c++ \
   ${lib_path[@]} \
   -Wl,-undefined,dynamic_lookup \
   $_CXXFLAGS1 $_CXXFLAGS2"

@@ -8,6 +8,10 @@
 #include <sys/types.h>
 #include <signal.h>
 #include <unistd.h>
+
+#define _a1_log_target a1
+#include <a1/core/log.hpp>
+
 #include <a1/core/a1/set.hpp>
 #include <src/bin/bundle/bundle.hpp>
 #include <a1/core/a1cfg.hpp>
@@ -17,7 +21,7 @@ namespace a1 {
         std::string proc_name;
         // process_name
         if (process_name == nullptr && pid <= 0) {
-            xmz::log::error("adjust_process_auto_impl: need either pid or process_name");
+            a1_err_log("adjust_process_auto_impl: need either pid or process_name");
             return 1;
         }
     
@@ -26,7 +30,7 @@ namespace a1 {
         if (pid <= 0 && !proc_name.empty()) {
             pid = a1::bin::bundle_pid(proc_name.c_str());
             if (pid <= 0) {
-                xmz::log::error("Cannot find PID for process:", proc_name);
+                a1_err_log("cannot find pid for process: ", proc_name);
                 return 1;
             }
         }
@@ -34,7 +38,7 @@ namespace a1 {
         if (proc_name.empty() && pid > 0) proc_name = a1::bin::pid_bundle(pid);
 
         if (priority_str == nullptr) {
-            xmz::log::error("adjust_process_auto_impl: need priority!");
+            a1_err_log("adjust_process_auto_impl: need priority!");
             return 1;
         }
     
@@ -42,16 +46,16 @@ namespace a1 {
         try {
             priority = std::stoi(priority_str);
         } catch (...) {
-            xmz::log::error("Invalid priority value:", priority_str);
+            a1_err_log("invalid priority value: ", priority_str);
             return 1;
         }
 
         if (kill(pid, 0) == -1) {
             if (errno == ESRCH) {
-                xmz::log::error("Process", pid, "does not exist");
+                a1_err_log("process", pid, "does not exist");
                 return 1;
             }
-            xmz::log::error("Cannot access process", pid);
+            a1_err_log("cannot access process", pid);
             return 1;
         }
 
@@ -62,17 +66,17 @@ namespace a1 {
         bool success = false;
 
         if (a1::set::priority_renice(pid, priority)) {
-            xmz::log::info("[Auto]", proc_name, "(PID:", pid, ") ->", priority);
+            a1_log("[auto]", proc_name, "(pid: ", pid, ") ->", priority);
             success = true;
         } else {
-            xmz::log::error("Failed to set renice for PID", pid);
+            a1_err_log("failed to set renice for pid", pid);
         }
 
         if (!success && a1::set::priority_jetsamctl(pid, priority)) {
-            xmz::log::info("[Auto]", proc_name, "(PID:", pid, ") -> jetsam", priority);
+            a1_log("[auto]", proc_name, "(pid: ", pid, ") -> jetsam", priority);
             success = true;
         } else if (!success) {
-            xmz::log::error("Failed to set jetsam priority for PID", pid);
+            a1_err_log("failed to set jetsam priority for pid", pid);
         }
     
         return success ? 0 : 1;

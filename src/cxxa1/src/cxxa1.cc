@@ -1,10 +1,12 @@
 // cxxa1.cc
 #include <libxmz/io.hpp>
-#include <libxmz/log.hpp>
 #include <libxmz/str.hpp>
 #include <libxmz/fs.hpp>
 #include <libxmz/aux.hpp>
 #include <libxmz/time.hpp>
+
+#define _a1_log_target a1
+#include <a1/core/log.hpp>
 
 #include <src/bin/ui/uialert.hpp>
 #include <a1/core/a1core.hpp>
@@ -48,19 +50,19 @@ void load_modules(a1mod::luatime& lt) {
     };
     std::vector<modinfo> modules = getmod();
     if (modules.empty()) {
-        xmz::log::info("No modules found to load");
+        a1_log("no modules found to load");
         return;
     }
     for (const auto& mod : modules) {
         if (mod.status == "enabled") {
             if (xmz::aux::is_file(mod.path + "/main.lua")) {
                 lt.run_file(mod.path + "/main.lua");
-                xmz::log::info("Module:", mod.section, "run successfully");
+                a1_log("module: ", mod.section, "run successfully");
             } else {
-                xmz::log::warn("Module:", mod.section, "main.lua not found at:", mod.path);
+                a1_err_log("module: ", mod.section, "main.lua not found at: ", mod.path);
             }
         } else {
-            xmz::log::info("Module:", mod.section, "not activated (status:", mod.status, ")");
+            a1_log("module: ", mod.section, "not activated (status: ", mod.status, ")");
         }
     }
 }
@@ -77,13 +79,13 @@ int main() {
     };
 
     if (std::getenv("jb") == nullptr) {
-        xmz::log::warn("A1 need set jb env value!");
-        xmz::log::info("Use a1 status, not cxxa1!");
+        a1_err_log("a1 need set jb env value!");
+        a1_log("use a1 status, not cxxa1!");
         auto get_jb = a1::bin::uialert::input(R"(Set jb env
 Tip: Enter rootless/rootfhide/rootful will also get the corresponding path)", "jb env");
 
         if (get_jb.inputs.empty() || get_jb.inputs.front().empty()) {
-            xmz::log::error("The input cannot be empty");
+            a1_err_log("the input cannot be empty");
             return 1;
         }
 
@@ -92,8 +94,8 @@ Tip: Enter rootless/rootfhide/rootful will also get the corresponding path)", "j
         else if (get_jb.inputs.front() == "rootless") jb_value = "/var/jb";
         else if (get_jb.inputs.front() == "rootful")  jb_value = "/";
         else                                          jb_value = get_jb.inputs.front();
-        xmz::log::info("jb =", jb_value);
-        if (setenv("jb", jb_value.c_str(), 1) != 0) { xmz::log::error("setenv() failed"); return 1; }
+        a1_log("jb =", jb_value);
+        if (setenv("jb", jb_value.c_str(), 1) != 0) { a1_err_log("setenv() failed"); return 1; }
     }
     a1::init();
     a1::config::jb_path g_jb;
@@ -118,7 +120,7 @@ Tip: Enter rootless/rootfhide/rootful will also get the corresponding path)", "j
         lt.init();
         load_modules(lt);
     } else {
-        xmz::log::info("the module system is shut down");
+        a1_log("the module system is shut down");
     }
     a1::apply_kernel_patches();
     a1::adjust_launchd(config.launchd_priority);
@@ -150,7 +152,7 @@ Tip: Enter rootless/rootfhide/rootful will also get the corresponding path)", "j
             a1::aux::optimize_system();
         }
     } else {
-        xmz::log::warn("No monitoring mode enabled.");
+        a1_err_log("no monitoring mode enabled");
         return 0;
     }
     xmz::println("All operations completed successfully");

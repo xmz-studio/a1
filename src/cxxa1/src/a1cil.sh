@@ -26,7 +26,7 @@ myself=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0
 case "$0" in
     *a1ctl) exec "$jb_a1/bin/cxxa1ctl" "$@" ;;
     *a1mod) exec "$jb_a1/bin/cxxa1mod" "$@" ;;
-    *a1) exec "$jb_a1/bin/cxxa1" > >(tee -a "$jb_a1/a1.log" 2> >(tee -a "$jb_a1/a1error.log" >&2)) ;;
+    *a1) exec "$jb_a1/bin/cxxa1" ;;
     *a1pm) exec "$jb_a1/bin/cxxa1pm" "$@" ;;
     *) printf "%s\n" "$0: please run a1 or a1ctl or a1mod or a1pm, not $jb_a1/bin/a1cil" ;;
 esac

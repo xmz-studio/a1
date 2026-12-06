@@ -5,12 +5,14 @@
 #include <map>
 #include <utility>
 
-#include <libxmz/log.hpp>
 #include <libxmz/fs.hpp>
 #include <libxmz/aux.hpp>
 #include <libxmz/runsh.hpp>
 #include <libxmz/str.hpp>
 #include <libxmz/time.hpp>
+
+#define _a1_log_target a1mod
+#include <a1/core/log.hpp>
 
 #include <a1/core/config.hpp>
 #include <a1/core/myini.hpp>
@@ -23,8 +25,10 @@
 
 namespace a1mod {
     // Initialize module system
-    inline void init_system(const a1mod::config& cfg, const a1::config::jb_path& g_jb) {
-        xmz::log::info("Initializing module system...");
+    inline void init_system(const a1mod::config& cfg,
+							const a1::config::jb_path& g_jb)
+	{
+        a1_log("init module system...");
         if (!xmz::aux::is_dir(g_jb.mod_dir)) {
             xmz::fs::mkdir(g_jb.mod_dir);
             xmz::fs::mkdir(g_jb.mod_dir + "/downloads");
@@ -60,8 +64,8 @@ namespace a1mod {
     inline bool check_required(const packinfo& info) {
         auto missing = info.get_miss_fields();
         if (!missing.empty()) {
-            xmz::log::error("Missing required fields:");
-            for (const auto& field : missing) xmz::log::error("  - " + field);
+            a1_err_log("missing required fields: ");
+            for (const auto& field : missing) a1_err_log("  - ", field);
             return false;
         }
         return true;
@@ -75,15 +79,15 @@ namespace a1mod {
                 auto it = g_module_db.modules.find(dep.name);
                 if (it == g_module_db.modules.end()) {
                     if (dep.optional) continue;
-                    xmz::log::error("Missing dependency:" + dep.name);
+                    a1_err_log("missing dependency: ", dep.name);
                     return false;
                 }
                 if (!dep.version_constraint.empty()) {
                     if (!version::satisfies(it->second.version, 
                                             dep.version_constraint)) {
-                        xmz::log::error("Version mismatch for" + dep.name + 
-                                        ": required" + dep.version_constraint + 
-                                        ", found" + it->second.version);
+                        a1_err_log("version mismatch for", dep.name,
+								   ": required", dep.version_constraint,
+								   ", found", it->second.version);
                         return false;
                     }
                 }
@@ -100,8 +104,8 @@ namespace a1mod {
             // check if package is installed via dpkg
             auto result = xmz::cmd::run_shell_capture("dpkg -l " + pkg_trimmed + " 2>/dev/null | grep '^ii'");
             if (result.exit_code != 0) {
-                xmz::log::error("Missing system package:" + pkg_trimmed);
-                xmz::log::info("Install with: apt install" + pkg_trimmed);
+                a1_err_log("missing system package: ", pkg_trimmed);
+                a1_log("install with: apt install ", pkg_trimmed);
                 return false;
             }
         }
@@ -118,8 +122,11 @@ namespace a1mod {
         const std::string& author,
         const config& cfg) {
         auto it = g_module_db.modules.find(package);
-        if (it == g_module_db.modules.end()) return {false, conflict_result::none};
-        if (it->second.author == author)     return {true, conflict_result::same_author};
+        if (it == g_module_db.modules.end())
+			return {false, conflict_result::none};
+        if (it->second.author == author)
+			return {true, conflict_result::same_author};
         return {true, conflict_result::different_author};
     }
 } /* namespace a1mod */
+

@@ -8,8 +8,10 @@
 #include <regex>
 #include <functional>
 
-#include <libxmz/log.hpp>
 #include <libxmz/str.hpp>
+
+#define _a1_log_target a1mod
+#include <a1/core/log.hpp>
 
 #include <a1/core/config.hpp>
 #include <a1/core/myini.hpp>
@@ -62,20 +64,18 @@ inline std::vector<dep_info> parse_depends(const std::string& dep_str) {
             std::string found_op;
             for (const auto& op : ops) {
                 size_t pos = part.find(op);
-                if (pos != std::string::npos && pos > 0) {
+                if (pos != std::string::npos && pos > 0)
                     if (op_pos == std::string::npos || pos < op_pos) {
                         op_pos = pos;
                         found_op = op;
                         break;
                     }
-                }
             }
             if (op_pos != std::string::npos) {
                 info.name = xmz::str::trim(part.substr(0, op_pos));
                 info.version_constraint = xmz::str::trim(part.substr(op_pos));
-            } else {
+            } else
                 info.name = part;
-            }
         }
         info.name = xmz::str::trim(info.name);
         result.push_back(info);
@@ -83,29 +83,32 @@ inline std::vector<dep_info> parse_depends(const std::string& dep_str) {
     return result;
 }
 
-inline bool check_dep_satisfied(
-    const dep_info& dep, 
-    const std::map<std::string, std::string>& installed) {
+inline bool
+check_dep_satisfied(const dep_info& dep,
+					const std::map<std::string, std::string>& installed)
+{
     auto it = installed.find(dep.name);
     if (it == installed.end())          return dep.optional;
     if (dep.version_constraint.empty()) return true;
     return version::satisfies(it->second, dep.version_constraint);
 }
 
-inline bool resolve_deps(
-    const std::string& module_name,
-    const std::map<std::string, dep_node>& available,
-    const std::map<std::string, std::string>& installed,
-    std::vector<std::string>& resolved,
-    std::vector<std::string>& missing,
-    std::vector<std::string>& conflicts) {
+inline bool resolve_deps(const std::string& module_name,
+						 const std::map<std::string, dep_node>& available,
+						 const std::map<std::string, std::string>& installed,
+						 std::vector<std::string>& resolved,
+						 std::vector<std::string>& missing,
+						 std::vector<std::string>& conflicts)
+{
     std::map<std::string, dep_node> working = available;
     std::set<std::string> visited;
     std::set<std::string> in_stack;
     std::vector<std::string> order;
-    std::function<bool(const std::string&)> dfs = [&](const std::string& name) -> bool {
+    std::function<bool(const std::string&)> dfs =
+		[&](const std::string& name) -> bool
+	{
         if (in_stack.count(name)) {
-            xmz::log::error("circular dependency detected:", name);
+            a1_err_log("circular dependency detected: ", name);
             conflicts.push_back(name);
             return false;
         }
@@ -125,7 +128,9 @@ inline bool resolve_deps(
             if (dep.optional) continue;
             if (!dfs(dep.name)) {
                 auto inst_it = installed.find(dep.name);
-                if (inst_it != installed.end() && version::satisfies(inst_it->second, dep.version_constraint)) continue;
+                if (inst_it != installed.end() &&
+					version::satisfies(inst_it->second, dep.version_constraint))
+					continue;
                 return false;
             }
         }
@@ -139,13 +144,13 @@ inline bool resolve_deps(
     return true;
 }
 
-inline bool validate_deps(
-    const std::vector<dep_info>& deps,
-    const std::map<std::string, std::string>& installed) {
+inline bool validate_deps(const std::vector<dep_info>& deps,
+						  const std::map<std::string, std::string>& installed)
+{
     for (const auto& dep : deps) {
         if (dep.optional) continue;
         if (!check_dep_satisfied(dep, installed)) {
-            xmz::log::error("dependency not satisfied:", dep.name, dep.version_constraint);
+            a1_err_log("dependency not satisfied: ", dep.name, dep.version_constraint);
             return false;
         }
     }

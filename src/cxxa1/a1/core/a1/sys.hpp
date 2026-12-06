@@ -6,7 +6,9 @@
 #include <cstring>
 #include <sys/sysctl.h>
 
-#include <libxmz/log.hpp>
+#define _a1_log_target a1
+#include <a1/core/log.hpp>
+
 #include <libxmz/io.hpp>
 
 namespace a1::sys {
@@ -14,7 +16,7 @@ namespace a1::sys {
         inline bool set_sysctl_by_name(const std::string& name, int new_value) {
             size_t size = sizeof(new_value);
             if (sysctlbyname(name.c_str(), nullptr, nullptr, &new_value, size) == -1) {
-                xmz::log::error("Failed to set", name, ":", strerror(errno));
+                a1_err_log("failed to set", name, ": ", strerror(errno));
                 return false;
             }
             return true;
@@ -28,11 +30,11 @@ namespace a1::sys {
         template <typename Setter>
         inline bool get_and_set_sysctl_impl(const std::string& name, int new_value, const std::string& display_name, Setter&& setter) {
             int current_value = 0;
-            if (get_sysctl_by_name(name, current_value)) xmz::log::info("Current", display_name, ":", current_value);
-            else xmz::log::warn("Cannot read current", display_name);
+            if (get_sysctl_by_name(name, current_value)) a1_log("current", display_name, ": ", current_value);
+            else a1_err_log("cannot read current", display_name);
 
             if (setter(name, new_value)) {
-                xmz::log::info("Successfully set", display_name, "to", new_value);
+                a1_log("successfully set", display_name, "to", new_value);
                 return true;
             }
             return false;
@@ -81,7 +83,7 @@ namespace a1::sys {
         struct xsw_usage swap_usage;
         size_t swap_len = sizeof(swap_usage);
         if (sysctlbyname("vm.swapusage", &swap_usage, &swap_len, nullptr, 0) == -1) {
-            xmz::log::error("Failed to get vm.swapusage:", strerror(errno));
+            a1_err_log("failed to get vm.swapusage: ", strerror(errno));
         } else {
             xmz::println(
                 "\nvm.swapusage:",

@@ -17,12 +17,12 @@ b_a1() {
         patch -p0 < ${lua_patch_file}
         trap "[ -f ${script_path}/libs/lua/loslib.c.orig ] && rm -f ${script_path}/libs/lua/loslib.c && mv ${script_path}/libs/lua/loslib.c.orig ${script_path}/libs/lua/loslib.c" RETURN
         make clean
-        make CC="$(xcrun --sdk iphoneos c++ || command -v clang) -target arm64-apple-ios14.0 -miphoneos-version-min=14.0 -isysroot ${SDKROOT} -Wno-unknown-warning-option -march=armv8" a
+        make CC="$(xcrun --sdk iphoneos c++ || command -v clang) -target arm64-apple-ios14.0 -miphoneos-version-min=14.0 -isysroot ${SDKROOT} -Wno-unknown-warning-option -march=armv8-a" a
         rm -f ${script_path}/libs/lua/loslib.c && mv ${script_path}/libs/lua/loslib.c.orig ${script_path}/libs/lua/loslib.c
         cd ${script_path}
         clang++ -ObjC++ \
-         -framework CoreFoundation \
          $CXXFLAGS \
+         -framework CoreFoundation \
          ${cxxa1_src_path}/src/cxxa1.cc -o cxxa1 \
          -lm ${script_path}/libs/lua/liblua.a
     else
@@ -30,8 +30,8 @@ b_a1() {
             echo "[Error]: cache: ${script_path}/libs/lua/liblua.a does not exist" && exit 1;
         else
             clang++ -ObjC++ \
-             -framework CoreFoundation \
              $CXXFLAGS \
+             -framework CoreFoundation \
              ${cxxa1_src_path}/src/cxxa1.cc -o cxxa1 \
              -lm ${script_path}/libs/lua/liblua.a
         fi
@@ -43,10 +43,10 @@ b_a1() {
 
 b_a1ctl() {
     clang++ -ObjC++ \
+     $CXXFLAGS \
      -framework CoreFoundation \
      -framework SpringBoardServices \
      -framework CoreServices \
-     $CXXFLAGS \
      -lzip \
      ${cxxa1_src_path}/src/cxxa1ctl.cc -o cxxa1ctl
     $STRIP cxxa1ctl

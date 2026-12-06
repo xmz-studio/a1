@@ -1,5 +1,8 @@
 // a1modcore_api.hpp
 #pragma once
+#define _a1_log_target a1mod
+#include <a1/core/log.hpp>
+
 #include <a1/core/a1core.hpp>
 #include <a1/core/a1ctlcore.hpp>
 #include <a1/core/mod/lua/struct.hpp>
@@ -57,7 +60,7 @@ public:
     std::string GetA1ConfigDir()            { return g_jb.a1config; }
     bool SetProcessNiceValue(pid_t pid, int nice_value) {
         if (nice_value < -20 || nice_value > 19) {
-            xmz::log::warn("Nice value must be between -20 and 19");
+            a1_err_log("nice value must be between -20 and 19");
             return false;
         }
         int priority = nice_value + 20;
@@ -65,21 +68,29 @@ public:
     }
     bool SetProcessJetsamValue(pid_t pid, int32_t jetsam_value) {
         if (jetsam_value < 0 || jetsam_value > 21) {
-            xmz::log::warn("Jetsam priority must be between 0 and 21");
+            a1_err_log("jetsam priority must be between 0 and 21");
             return false;
         }
         if (kill(pid, 0) != 0) {
-            xmz::log::error("Process", pid, "does not exist");
+            a1_err_log("process", pid, "does not exist");
             return false;
         }
         return a1::set::priority_jetsamctl(pid, jetsam_value);
     }
-    bool SetProcessPriority(int pid, int priority_value)                                              { return a1::adjust_process_auto(pid, std::to_string(priority_value).c_str()) == 0; }
-    bool SetProcessPriority(const std::string& process_name, int priority_value)                      { return a1::adjust_process_auto(process_name.c_str(), std::to_string(priority_value).c_str()) == 0; }
-    bool SetKernSysctlByName(const std::string& name, int new_value)                                  { return a1::sys::set_kern_sysctl_by_name(name, new_value); }
-    bool GetAndSetKernSysctl(const std::string& name, int new_value, const std::string& display_name) { return a1::sys::get_and_set_kern_sysctl(name, new_value, display_name); }
-    bool SetVmSysctlByName(const std::string& name, int new_value)                                    { return a1::sys::set_vm_sysctl_by_name(name, new_value); }
-    bool GetAndSetVmSysctl(const std::string& name, int new_value, const std::string& display_name)   { return a1::sys::get_and_set_vm_sysctl(name, new_value, display_name); }
+    bool SetProcessPriority(int pid, int priority_value)
+	{ return a1::adjust_process_auto(pid, std::to_string(priority_value).c_str()) == 0; }
+    bool SetProcessPriority(const std::string& process_name, int priority_value)
+	{ return a1::adjust_process_auto(process_name.c_str(), std::to_string(priority_value).c_str()) == 0; }
+    bool SetKernSysctlByName(const std::string& name, int new_value)
+	{ return a1::sys::set_kern_sysctl_by_name(name, new_value); }
+    bool GetAndSetKernSysctl(const std::string& name, int new_value,
+							 const std::string& display_name)
+	{ return a1::sys::get_and_set_kern_sysctl(name, new_value, display_name); }
+    bool SetVmSysctlByName(const std::string& name, int new_value)
+	{ return a1::sys::set_vm_sysctl_by_name(name, new_value); }
+    bool GetAndSetVmSysctl(const std::string& name, int new_value,
+						   const std::string& display_name)
+	{ return a1::sys::get_and_set_vm_sysctl(name, new_value, display_name); }
     void GetVmSwapUsage() { a1::sys::get_vm_swapusage(); }
     vm_swap_usage_info GetVmSwapUsageInfo() {
         a1::sys::swap_usage_info info = a1::sys::get_vm_swapusage_info();
@@ -115,3 +126,4 @@ private:
 } // namespace a1::_modapi
 
 namespace a1mod { namespace apis = a1::_modapi; }
+

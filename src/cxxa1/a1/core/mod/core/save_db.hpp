@@ -2,11 +2,11 @@
 #pragma once
 #include <string>
 
-#include <libxmz/log.hpp>
+#define _a1_log_target a1mod
+#include <a1/core/log.hpp>
 
 #include <a1/core/config.hpp>
 #include <a1/core/myini.hpp>
-
 #include <a1/core/mod/core/define.hpp>
 
 namespace a1mod {
@@ -48,8 +48,8 @@ namespace a1mod {
             parser.set(section, "status", is_enabled ? "enabled" : "disabled");
         }
         bool result = parser.save_append(db_path);
-        if (result) xmz::log::info("Saved database to: " + db_path);
-        else        xmz::log::error("Failed to save database to: " + db_path);
+        if (result) a1_log("saved database to: ", db_path);
+        else        a1_err_log("failed to save database to: ", db_path);
         return result;
     }
 } /* namespace a1mod */

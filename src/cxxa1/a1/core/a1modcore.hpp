@@ -11,9 +11,11 @@
 #include <libxmz/str.hpp>
 #include <libxmz/time.hpp>
 
+#define _a1_log_target a1mod
+#include <a1/core/log.hpp>
+
 #include <a1/core/config.hpp>
 #include <a1/core/myini.hpp>
-
 #include <a1/core/mod/core/define.hpp>
 #include <a1/core/mod/all.hpp>
 #include <a1/core/mod/a1mod_config.hpp>
@@ -25,23 +27,23 @@ namespace a1mod {
         std::string modname = p.filename();
         config cfg;
         if (!xmz::aux::is_file(filepath)) {
-            xmz::log::error("File not found:" + filepath);
+            a1_err_log("file not found: " + filepath);
             return 1;
         }
         // check file extension
         if (filepath.find(".a1mod") == std::string::npos && 
             filepath.find(".a1module.zip") == std::string::npos) {
-            xmz::log::error("Must be .a1module.zip or .a1mod file");
+            a1_err_log("must be .a1module.zip or .a1mod file");
             return 1;
         }
-        xmz::log::info("Installing module:" + filepath);
+        a1_log("installing module: " + filepath);
         // create temp directory
         std::string temp_dir = cfg.mod_install_tmp + "/install_" + modname;
         xmz::fs::mkdir(temp_dir);
         // unzip module
-        xmz::log::info("Extracting module...");
+        a1_log("extracting module...");
         if (cmd::unzip(filepath, temp_dir) != 0) {
-            xmz::log::error("Failed to extract module");
+            a1_err_log("failed to extract module");
             xmz::fs::recrmdir(temp_dir);
             return 1;
         }
@@ -62,12 +64,12 @@ namespace a1mod {
             }
         }
         if (control_file.empty()) {
-            xmz::log::error("control.ini not found in module");
+            a1_err_log("control.ini not found in module");
             xmz::fs::recrmdir(temp_dir);
             return 1;
         }
         // parse module info
-        xmz::log::info("Parsing module metadata...");
+        a1_log("parsing module metadata...");
         auto info = parse_packfile(control_file);
         // validate required fields
         if (!check_required(info)) {
@@ -81,15 +83,15 @@ namespace a1mod {
         xmz::println("  Version:" + info.version);
         xmz::println("  Description:" + info.description);
         // check dependencies
-        xmz::log::info("Checking dependencies...");
+        a1_log("checking dependencies...");
         if (!check_depends(info)) {
-            xmz::log::error("Module dependencies not satisfied");
+            a1_err_log("module dependencies not satisfied");
             xmz::fs::recrmdir(temp_dir);
             return 1;
         }
         // check APT dependencies
         if (!check_apt_depends(info)) {
-            xmz::log::error("System dependencies not satisfied");
+            a1_err_log("system dependencies not satisfied");
             xmz::fs::recrmdir(temp_dir);
             return 1;
         }
@@ -97,11 +99,11 @@ namespace a1mod {
         auto [has_conflict, conflict] = check_conflict(info.package, info.maintainer.empty() ? "unknown" : info.maintainer[0], cfg);
         if (has_conflict) {
             if (conflict == conflict_result::different_author) {
-                xmz::log::error("Module" + info.package + "already exists with different author");
+                a1_err_log("module" + info.package + "already exists with different author");
                 xmz::fs::recrmdir(temp_dir);
                 return 1;
             } else {
-                xmz::log::warn("Module already exists, updating...");
+                a1_err_log("module already exists, updating...");
                 remove_from_db(info.package);
             }
         }
@@ -113,7 +115,7 @@ namespace a1mod {
         // clean and create install directory
         xmz::fs::recrmdir(install_base);
         xmz::fs::mkdir(install_base);
-        xmz::log::info("Installing to:" + install_base);
+        a1_log("installing to: " + install_base);
         std::string source_dir = std::filesystem::path(control_file).parent_path().string();
         for (const auto& entry : std::filesystem::directory_iterator(source_dir)) {
             std::string dest = install_base + "/" + entry.path().filename().string();
@@ -137,7 +139,7 @@ namespace a1mod {
         entry.depends_apt      = info.depends_apt;
         add_to_db(entry);
         xmz::fs::recrmdir(temp_dir);
-        xmz::log::info("Module installed successfully!");
+        a1_log("module installed successfully!");
         xmz::println("  Name:" + info.name);
         xmz::println("  Package:" + info.package);
         xmz::println("  Version:" + info.version);
@@ -149,10 +151,10 @@ namespace a1mod {
     inline int remove(const std::string& package) {
         auto it = g_module_db.modules.find(package);
         if (it == g_module_db.modules.end()) {
-            xmz::log::error("Module not found:" + package);
+            a1_err_log("module not found: " + package);
             return 1;
         }
-        xmz::log::info("Removing module:" + package);
+        a1_log("removing module: " + package);
         xmz::println("  Name:" + it->second.name);
         xmz::println("  Version:" + it->second.version);
         xmz::println("  Author:" + it->second.author);
@@ -160,20 +162,20 @@ namespace a1mod {
         if (xmz::aux::is_dir(it->second.install_base)) xmz::fs::recrmdir(it->second.install_base);
         // remove from database
         remove_from_db(package);
-        xmz::log::info("Module removed:" + package);
+        a1_log("module removed: " + package);
         return 0;
     }
 
     inline int package_module(const std::string& path, const std::string& name) {
         if (path.empty()) {
-            xmz::log::error("the path can’t be empty!");
+            a1_err_log("the path can’t be empty!");
             return 1;
         }
         if (name.empty()) {
-            xmz::log::error("the name can’t be empty!");
+            a1_err_log("the name can’t be empty!");
             return 1;
         }
-        if (!xmz::aux::is_dir(path)) xmz::log::error("path:", path, "not exist");
+        if (!xmz::aux::is_dir(path)) a1_err_log("path: ", path, "not exist");
         return cmd::zip(name, path);
     }
 } // namespace a1mod

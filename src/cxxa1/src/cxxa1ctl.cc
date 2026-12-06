@@ -1,10 +1,12 @@
 // cxxa1ctl.cc
+#define _a1_log_target a1ctl
+#include <a1/core/log.hpp>
+
 #include <a1/core/a1ctlcore.hpp>
 #include <a1/core/version.hpp>
 #include <a1/core/lock.hpp>
 #include <a1/core/myini.hpp>
 
-#include <libxmz/log.hpp>
 #include <libxmz/io.hpp>
 
 #include <string>
@@ -82,7 +84,7 @@ Tips:
 
 inline a1ctl::lock_manager g_lock_mgr;
 inline void signal_handler(int sig) {
-    xmz::log::info("received the signal", sig, "is cleaning up and exiting...");
+    a1_log("received the signal", sig, "is cleaning up and exiting...");
     g_lock_mgr.release();
     exit(128 + sig);
 }
@@ -99,7 +101,7 @@ struct args {
 
 inline bool need_args(const args& a, int need, const char* usage) {
     if (a.argc < need) {
-        xmz::log::error("usage: ", usage);
+        a1_err_log("usage: ", usage);
         return false;
     }
     return true;
@@ -133,15 +135,15 @@ inline int switch_exclusive_mode(const args& a,
                                  const char* off_msg) {
     if (!need_args(a, 3, usage)) return 1;
     auto v = parse_onoff(a.at(2));
-    if (!v) { xmz::log::error("usage: ", usage); return 1; }
+    if (!v) { a1_err_log("usage: ", usage); return 1; }
     if (*v) {
         a1ctl::update_config(on_key, true);
         for (auto k : others) a1ctl::update_config(k, false);
-        xmz::log::info(on_msg, " (other modes have been turned off automatically)");
+        a1_log(on_msg, " (other modes have been turned off automatically)");
     } else {
         if (off_key) a1ctl::update_config(off_key, false);
         else         a1ctl::update_config(on_key, false);
-        xmz::log::info(off_msg);
+        a1_log(off_msg);
     }
     return 0;
 }
@@ -192,8 +194,8 @@ inline int handle_add(const args& a) {
 
     auto parsed = parse_add(a);
     if (!parsed) {
-        xmz::log::error("invalid arguments for add");
-        xmz::log::error("usage: add <high|low> <process> | add custom <process> <value> | add <process> <value>");
+        a1_err_log("invalid arguments for add");
+        a1_err_log("usage: add <high|low> <process> | add custom <process> <value> | add <process> <value>");
         return 1;
     }
 
@@ -208,7 +210,7 @@ inline int handle_remove(const args& a) {
     if (!need_args(a, 3, "remove <high|low|custom> <process> | remove <process>")) return 1;
     const auto p2 = a.at(2);
     auto rm = [&](const char* kind, std::string_view proc) -> int {
-        if (proc.empty()) { xmz::log::error("the process name cannot be empty."); return 1; }
+        if (proc.empty()) { a1_err_log("the process name cannot be empty"); return 1; }
         a1ctl::remove_priority(kind, std::string(proc));
         return 0;
     };
@@ -238,7 +240,7 @@ inline int handle_clear(const args& a) {
 inline int handle_set(const args& a) {
     if (!need_args(a, 4, "set <high|low|launchd> <value>")) return 1;
     auto v = parse_int(a.at(3));
-    if (!v) { xmz::log::error("invalid priority value:", std::string(a.at(3))); return 1; }
+    if (!v) { a1_err_log("invalid priority value: ", std::string(a.at(3))); return 1; }
     return a1ctl::set_priority_value(std::string(a.at(2)), *v);
 }
 
@@ -256,7 +258,7 @@ inline cmd_table build_commands() {
 
     t["stop"] = t["0"] = [](const args&) -> int {
         a1::kill_pid();
-        xmz::log::info("A1 has stopped");
+        a1_log("a1 has stopped");
         return 0;
     };
 
@@ -305,9 +307,9 @@ inline cmd_table build_commands() {
     t["custom"] = [](const args& a) -> int {
         if (!need_args(a, 3, "custom <on|off>")) return 1;
         auto v = parse_onoff(a.at(2));
-        if (!v) { xmz::log::error("usage: custom <on|off>"); return 1; }
+        if (!v) { a1_err_log("usage: custom <on|off>"); return 1; }
         a1ctl::update_config("custom_priority_enabled", *v);
-        xmz::log::info(*v ? "custom priority is on" : "custom priority is off");
+        a1_log(*v ? "custom priority is on" : "custom priority is off");
         return 0;
     };
 
@@ -325,7 +327,7 @@ inline cmd_table build_commands() {
     t["set-interval"] = [](const args& a) -> int {
         if (!need_args(a, 3, "set-interval <seconds>")) return 1;
         auto v = parse_int(a.at(2));
-        if (!v) { xmz::log::error("invalid seconds:", std::string(a.at(2))); return 1; }
+        if (!v) { a1_err_log("invalid seconds: ", std::string(a.at(2))); return 1; }
         a1ctl::update_config_int("optimize_interval", *v);
         return 0;
     };
@@ -334,7 +336,7 @@ inline cmd_table build_commands() {
         if (!need_args(a, 3, "loop-sleep <seconds>")) return 1;
         auto v = parse_int(a.at(2));
         if (!v || *v < 1) {
-            xmz::log::error("loop sleep time must be a positive integer");
+            a1_err_log("loop sleep time must be a positive integer");
             return 1;
         }
         a1ctl::update_config_int("loop_sleep_interval", *v);
@@ -344,21 +346,21 @@ inline cmd_table build_commands() {
     t["auto-apply"] = [](const args& a) -> int {
         if (!need_args(a, 3, "auto-apply <on|off>")) return 1;
         auto v = parse_onoff(a.at(2));
-        if (!v) { xmz::log::error("usage: auto-apply <on|off>"); return 1; }
+        if (!v) { a1_err_log("usage: auto-apply <on|off>"); return 1; }
         a1ctl::set_auto_apply(*v);
         return 0;
     };
 
     t["restore"] = t["restore-config"] = [](const args&) -> int {
         a1ctl::init_config();
-        xmz::log::info("configuration restored from backup");
+        a1_log("configuration restored from backup");
         return 0;
     };
 
     t["compat"] = t["compat-mode"] = [](const args& a) -> int {
         if (!need_args(a, 3, "compat <on|off>")) return 1;
         auto v = parse_onoff(a.at(2));
-        if (!v) { xmz::log::error("usage: compat <on|off>"); return 1; }
+        if (!v) { a1_err_log("usage: compat <on|off>"); return 1; }
         a1ctl::compat_mode(*v);
         return 0;
     };
@@ -366,7 +368,7 @@ inline cmd_table build_commands() {
     t["mod-switch"] = [](const args& a) -> int {
         if (!need_args(a, 3, "mod-switch <on|off>")) return 1;
         auto v = parse_onoff(a.at(2));
-        if (!v) { xmz::log::error("usage: mod-switch <on|off>"); return 1; }
+        if (!v) { a1_err_log("usage: mod-switch <on|off>"); return 1; }
         a1ctl::mod_switch_mode(*v);
         return 0;
     };
@@ -375,19 +377,19 @@ inline cmd_table build_commands() {
         if (!need_args(a, 3, "lock <on|off>")) return 1;
         auto v = parse_onoff(a.at(2));
         if (!v) {
-            xmz::log::error("please enter on/off, such as a1ctl lock on");
+            a1_err_log("please enter on/off, such as a1ctl lock on");
             return 1;
         }
         a1ctl::update_config("lock_use", *v);
         if (*v) {
-            xmz::log::info("lock has been turned on");
-            xmz::log::info("lock ensures the program is not affected by other processes while running,");
-            xmz::log::info("avoiding accidents (e.g. config file corruption).");
-            xmz::log::info("Drawback: only one process can run at a time.");
+            a1_log("lock has been turned on");
+            a1_log("lock ensures the program is not affected by other processes while running,");
+            a1_log("avoiding accidents (e.g. config file corruption)");
+            a1_log("drawback: only one process can run at a time");
         } else {
-            xmz::log::info("lock is closed");
-            xmz::log::warn("lock has been turned off, A1 can now run in multi-threaded mode.");
-            xmz::log::warn("however, this may cause data such as configuration files to be damaged.");
+            a1_log("lock is closed");
+            a1_err_log("lock has been turned off, a1 can now run in multi-threaded mode");
+            a1_err_log("however, this may cause data such as configuration files to be damaged");
         }
         return 0;
     };
@@ -414,7 +416,7 @@ inline cmd_table build_commands() {
             a1ctl::start_a1();
             return 0;
         }
-        xmz::log::error("command error: ", std::string(a.has(2) ? a.at(2) : ""));
+        a1_err_log("command error: ", std::string(a.has(2) ? a.at(2) : ""));
         return 1;
     };
 
@@ -426,7 +428,7 @@ inline cmd_table build_commands() {
         if (!need_args(a, 3, "open <bundle id>")) return 1;
         std::string bundle_id(a.at(2));
         if (bundle_id.empty()) {
-            xmz::log::error("bundle id cannot be empty");
+            a1_err_log("bundle id cannot be empty");
             return 1;
         }
         return a1ctl::open_app_by_bundleid(bundle_id);
@@ -437,8 +439,8 @@ inline cmd_table build_commands() {
 
 int main(int argc, char *argv[]) {
     if (std::getenv("jb") == nullptr) {
-        xmz::log::warn("A1Ctl need set jb env value!");
-        xmz::log::info("Use a1ctl status, not cxxa1ctl!");
+        a1_err_log("a1ctl need set jb env value!");
+        a1_log("use a1ctl status, not cxxa1ctl!");
         return 1;
     }
 
@@ -473,8 +475,8 @@ int main(int argc, char *argv[]) {
             xmz::println(help_text(std::string(a.at(0))));
             rc = 0;
         } else {
-            xmz::log::error("unknown command: ", std::string(a.at(1)));
-            xmz::log::info("use 'a1ctl help' to view help");
+            a1_err_log("unknown command: ", std::string(a.at(1)));
+            a1_log("use 'a1ctl help' to view help");
             rc = 1;
         }
     } else {

@@ -3,9 +3,11 @@
 #include <string>
 
 #include <libxmz/io.hpp>
-#include <libxmz/log.hpp>
 #include <libxmz/fs.hpp>
 #include <libxmz/aux.hpp>
+
+#define _a1_log_target a1pm
+#include <a1/core/log.hpp>
 
 #include <a1/core/a1pmcore.hpp>
 #include <a1/core/lock.hpp>
@@ -31,15 +33,15 @@ command:
 
 a1ctl::lock_manager g_lock_mgr;
 inline void signal_handler(int sig) {
-    xmz::log::info("received the signal", sig, "is cleaning up and exiting...");
+    a1_log("received the signal", sig, "is cleaning up and exiting...");
     g_lock_mgr.release();
     exit(sig);
 }
 
 int main(int argc, char *argv[]) {
     if (std::getenv("jb") == nullptr) {
-        xmz::log::warn("A1PM need set jb env value!");
-        xmz::log::info("Use a1pm status, not cxxa1pm");
+        a1_err_log("a1pm need set jb env value!");
+        a1_log("use a1pm status, not cxxa1pm");
         return 1;
     }
 
@@ -69,29 +71,29 @@ int main(int argc, char *argv[]) {
     if (cmd == "help" || cmd == "--help" || cmd == "-h" || cmd == "h" || cmd == "") {
         xmz::println(help_text(std::string(argv[0])));
     } else if (cmd == "add-repo") {
-        if (!check_opt(argv[2])) { xmz::log::error("the url cannot be empty."); return 1; }
+        if (!check_opt(argv[2])) { a1_err_log("the url cannot be empty"); return 1; }
         a1pm::add_repo(argv[2]);
     } else if (cmd == "remove-repo") {
-        if (!check_opt(argv[2])) { xmz::log::error("the url cannot be empty."); return 1; }
+        if (!check_opt(argv[2])) { a1_err_log("the url cannot be empty"); return 1; }
         a1pm::remove_repo(argv[2]);
     } else if (cmd == "install") {
-        if (!check_opt(argv[2])) { xmz::log::error("the package id cannot be empty."); return 1; }
+        if (!check_opt(argv[2])) { a1_err_log("the package id cannot be empty"); return 1; }
         a1pm::install_package(argv[2]);
     } else if (cmd == "remove") {
-        if (!check_opt(argv[2])) { xmz::log::error("the package id cannot be empty."); return 1; }
+        if (!check_opt(argv[2])) { a1_err_log("the package id cannot be empty"); return 1; }
         a1pm::remove_package(argv[2]);
     } else if (cmd == "list") {
         a1pm::list_repos();
     } else if (cmd == "search") {
-        if (!check_opt(argv[2])) { xmz::log::error("the package id cannot be empty."); return 1; }
+        if (!check_opt(argv[2])) { a1_err_log("the package id cannot be empty"); return 1; }
         a1pm::search_package(argv[2]);
     } else if (cmd == "info") {
-        if (!check_opt(argv[2])) { xmz::log::error("the package id cannot be empty."); return 1; }
+        if (!check_opt(argv[2])) { a1_err_log("the package id cannot be empty"); return 1; }
         a1pm::search_package_detail(argv[2]);
     } else if (cmd == "update") {
         a1pm::update_all_repos();
     } else if (cmd == "upgrade") {
-        if (!check_opt(argv[2])) { xmz::log::error("the package id cannot be empty."); return 1; }
+        if (!check_opt(argv[2])) { a1_err_log("the package id cannot be empty"); return 1; }
         a1pm::update_package(argv[2]);
     } else if (cmd == "upgrade-full") {
         a1pm::update_all_packages();
@@ -101,8 +103,8 @@ int main(int argc, char *argv[]) {
     } else if (cmd == "version" || cmd == "V") {
         xmz::println("A1PM Version:", a1::version::a1pm);
     } else {
-        xmz::log::error("unknown command: ", cmd);
-        xmz::log::info("use 'a1pm help' to view help");
+        a1_err_log("unknown command: ", cmd);
+        a1_log("use 'a1pm help' to view help");
         return 1;
     }
     g_lock_mgr.release();

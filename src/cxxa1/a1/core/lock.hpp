@@ -6,8 +6,8 @@
 #include <sys/file.h>
 #include <flock-ios/flock.hpp>
 
-#include <libxmz/io.hpp>
-#include <libxmz/log.hpp>
+#define _a1_log_target a1tool
+#include <a1/core/log.hpp>
 
 namespace a1ctl {
 class lock_manager {
@@ -23,7 +23,7 @@ public:
         if (!lock_enabled) return true;
         lock_fd = open(lock_file.c_str(), O_RDWR | O_CREAT | O_TRUNC, 0644);
         if (lock_fd < 0) {
-            xmz::log::error("unable to open the lock file: ", lock_file);
+            a1_err_log("unable to open the lock file: ", lock_file);
             return false;
         }
         cleanup_stale_lock();
@@ -33,14 +33,14 @@ public:
             if (errno == EWOULDBLOCK || errno == EAGAIN) {
                 std::string lock_pid = read_lock_pid();
                 if (!lock_pid.empty()) {
-                    xmz::log::error("process:", lock_pid, "holding lock, unable to continue the operation");
-                    xmz::log::warn("you can choose to delete the lock file to continue the operation.");
-                    xmz::log::warn("but! We don't recommend using this method, unless the holding process is a zombie process, etc.");
+                    a1_err_log("process: ", lock_pid, "holding lock, unable to continue the operation");
+                    a1_err_log("you can choose to delete the lock file to continue the operation.");
+                    a1_err_log("but! we don't recommend using this method, unless the holding process is a zombie process, etc.");
                 } else {
-                    xmz::log::error("unable to get the lock");
+                    a1_err_log("unable to get the lock");
                 }
             } else {
-                xmz::log::error("flock failed: ", strerror(errno));
+                a1_err_log("flock failed: ", strerror(errno));
             }
             close(lock_fd);
             lock_fd = -1;
@@ -72,7 +72,7 @@ private:
         pid_t pid = static_cast<pid_t>(std::stoi(lock_pid));
         if (kill(pid, 0) != 0 && errno == ESRCH) {
             unlink(lock_file.c_str());
-            xmz::log::info("the zombie lock has been cleaned up (the original holding process", pid, "no longer exists)");
+            a1_log("the zombie lock has been cleaned up (the original holding process", pid, "no longer exists)");
         }
     }
     std::string read_lock_pid() {

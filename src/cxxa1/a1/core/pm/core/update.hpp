@@ -1,16 +1,18 @@
 // update.hpp
 #pragma once
-
 #include <string>
 #include <vector>
 #include <set>
 
 #include <libxmz/io.hpp>
-#include <libxmz/log.hpp>
 #include <libxmz/fs.hpp>
 #include <libxmz/time.hpp>
 #include <libxmz/aux.hpp>
 
+#define _a1_log_target a1pm
+#include <a1/core/log.hpp>
+
+#include <a1/core/log.hpp>
 #include <a1/core/a1modcore.hpp>
 #include <a1/core/pm/a1pm_config.hpp>
 #include <a1/core/myini.hpp>
@@ -22,7 +24,7 @@ namespace a1pm {
     inline int update_repo(const std::string& repo_url) {
         a1pm::config cfg;
         if (repo_url.empty()) {
-            xmz::log::error("Repository URL cannot be empty");
+            a1_err_log("repository url cannot be empty");
             return 1;
         }
         std::string repo_name = url_to_repo_name(repo_url);
@@ -32,16 +34,16 @@ namespace a1pm {
         std::string metadata_url = repo_url;
         if (metadata_url.back() != '/') metadata_url += "/";
         metadata_url += "Packages.ini";
-        xmz::log::info("Updating repository:", repo_url);
-        xmz::println("  URL:", metadata_url);
+        xmz::println("updating repository: ", repo_url);
+        xmz::println("  url: ", metadata_url);
         std::string error_msg;
         if (!a1pm::curl::download_file(metadata_url, metadata_file, error_msg)) {
-            xmz::log::error("Failed to update repository:", error_msg);
+            a1_err_log("failed to update repository: ", error_msg);
             return 1;
         }
         a1::ini::ini_parser parser;
         if (!parser.parse_file(metadata_file)) {
-            xmz::log::error("Invalid metadata file:", metadata_file);
+            a1_err_log("invalid metadata file: ", metadata_file);
             xmz::fs::rmfile(metadata_file);
             return 1;
         }
@@ -51,9 +53,9 @@ namespace a1pm {
         repo_parser.set(repo_url, "last_sync", time);
         repo_parser.save_append(cfg.repo_f);
         auto packages = parser.get_sec();
-        xmz::log::info("Repository updated successfully");
-        xmz::println("  Packages:", packages.size());
-        xmz::println("  Last sync:", time);
+        xmz::println("repository updated successfully");
+        xmz::println("  packages: ", packages.size());
+        xmz::println("  last sync: ", time);
         return 0;
     }
 
@@ -61,16 +63,16 @@ namespace a1pm {
         a1pm::config cfg;
         a1::ini::ini_parser pini;
         if (!pini.parse_file(cfg.repo_f)) {
-            xmz::log::error("Failed to parse repo config:", cfg.repo_f);
+            a1_err_log("failed to parse repo config: ", cfg.repo_f);
             return 1;
         }
         auto sections = pini.get_sec();
         if (sections.empty()) {
-            xmz::log::error("No repositories configured");
+            a1_err_log("no repositories configured");
             return 1;
         }
-        xmz::log::info("Updating all repositories...");
-        xmz::println("Total repositories:", sections.size());
+        xmz::println("updating all repositories...");
+        xmz::println("total repositories: ", sections.size());
         xmz::println("");
         int success_count = 0;
         int fail_count = 0;
@@ -79,9 +81,9 @@ namespace a1pm {
             else                            fail_count++;
             xmz::println("");
         }
-        xmz::log::info("Update completed");
-        xmz::println("  Successful:", success_count);
-        xmz::println("  Failed:", fail_count);
+        xmz::println("update completed");
+        xmz::println("  successful: ", success_count);
+        xmz::println("  failed: ", fail_count);
         return fail_count > 0 ? 1 : 0;
     }
 
@@ -89,12 +91,12 @@ namespace a1pm {
         a1pm::config cfg;
         a1::ini::ini_parser pini;
         if (!pini.parse_file(cfg.repo_f)) {
-            xmz::log::error("Failed to parse repo config:", cfg.repo_f);
+            a1_err_log("failed to parse repo config:", cfg.repo_f);
             return 1;
         }
         auto sections = pini.get_sec();
         if (sections.empty()) {
-            xmz::log::error("No repositories configured");
+            a1_err_log("no repositories configured");
             return 1;
         }
         std::string cache_dir = cfg.pm_cache;
@@ -137,55 +139,62 @@ namespace a1pm {
         }
 
         if (updates.empty()) {
-            xmz::println("All packages are up to date!");
+            xmz::println("all packages are up to date!");
             return 0;
         }
 
-        xmz::println("Available Updates");
-        xmz::println("Found", updates.size(), "package(s) with updates:");
+        xmz::println("available Updates");
+        xmz::println("found", updates.size(), "package(s) with updates: ");
         xmz::println("");
         for (const auto& update : updates) {
             xmz::println("  ", update.package);
-            xmz::println("    Current version:", update.current_version);
-            xmz::println("    New version:    ", update.new_version);
-            xmz::println("    Repository:     ", update.repo);
+            xmz::println("    current version:", update.current_version);
+            xmz::println("    new version:    ", update.new_version);
+            xmz::println("    repository:     ", update.repo);
             xmz::println("");
         }
 
-        xmz::println("To update all packages, run: update");
-        xmz::println("To update specific package: update <package>");
+        xmz::println("to update all packages, run: update");
+        xmz::println("to update specific package: update <package>");
         return 0;
     }
 
     inline int update_package(const std::string& package) {
         auto it = a1mod::g_module_db.modules.find(package);
         if (it == a1mod::g_module_db.modules.end()) {
-            xmz::log::error("Package not installed:", package);
-            xmz::log::info("Use 'install' to install it first");
+            a1_err_log("package not installed: ", package);
+            a1_log("use 'install' to install it first");
             return 1;
         }
 
-        xmz::log::info("Updating package:", package);
-        xmz::println("  Current version:", it->second.version);
-        xmz::log::info("Removing old version...");
+        xmz::println("updating package: ", package);
+        xmz::println("  current version: ", it->second.version);
+        xmz::println("removing old version...");
         if (a1mod::remove(package) != 0) {
-            xmz::log::error("Failed to remove old version");
+            a1_err_log("failed to remove old version");
             return 1;
         }
 
-        xmz::log::info("Installing new version...");
+        a1_err_log("installing new version...");
         return install_package(package);
     }
 
     inline int update_all_packages() {
         a1pm::config cfg;
         a1::ini::ini_parser pini;
-        xmz::log::info("Updating repository metadata first...");
-        if (update_all_repos() != 0) xmz::log::warn("Some repositories failed to update, continuing...");
-        xmz::log::info("Checking for package updates...");
-        if (!pini.parse_file(cfg.repo_f)) { xmz::log::error("Failed to parse repo config:", cfg.repo_f); return 1; }
+		xmz::println("updating repository metadata first...");
+        if (update_all_repos() != 0)
+			a1_err_log("some repositories failed to update, continuing...");
+        xmz::println("checking for package updates...");
+        if (!pini.parse_file(cfg.repo_f)) {
+			a1_err_log("failed to parse repo config:", cfg.repo_f);
+			return 1;
+		}
         auto sections = pini.get_sec();
-        if (sections.empty()) { xmz::log::error("No repositories configured"); return 1; }
+        if (sections.empty()) {
+			a1_err_log("no repositories configured");
+			return 1;
+		}
         std::string cache_dir = cfg.pm_cache;
         std::vector<std::string> packages_to_update;
         for (const auto& [pkg_name, entry] : a1mod::g_module_db.modules) {
@@ -193,7 +202,8 @@ namespace a1pm {
             bool has_update = false;
             for (const auto& repo_url : sections) {
                 std::string repo_name = url_to_repo_name(repo_url);
-                std::string metadata_file = cache_dir + "/" + repo_name + "_Packages.ini";
+                std::string metadata_file = cache_dir + "/" + repo_name +
+											"_Packages.ini";
                 if (!xmz::aux::is_file(metadata_file)) continue;
                 a1::ini::ini_parser pkg_parser;
                 if (!pkg_parser.parse_file(metadata_file)) continue;
@@ -208,11 +218,11 @@ namespace a1pm {
         }
 
         if (packages_to_update.empty()) {
-            xmz::println("All packages are up to date!");
+            xmz::println("all packages are up to date!");
             return 0;
         }
 
-        xmz::println("Found", packages_to_update.size(), "package(s) to update:");
+        xmz::println("found", packages_to_update.size(), "package(s) to update: ");
         for (const auto& pkg : packages_to_update) xmz::println("   -", pkg);
         xmz::println("");
         int success_count = 0;
@@ -222,9 +232,9 @@ namespace a1pm {
             else                          fail_count++;
             xmz::println("");
         }
-        xmz::log::info("Update completed");
-        xmz::println("  Successful:", success_count);
-        xmz::println("  Failed:", fail_count);
+        xmz::println("update completed");
+        xmz::println("  successful: ", success_count);
+        xmz::println("  failed: ", fail_count);
         return fail_count > 0 ? 1 : 0;
     }
 

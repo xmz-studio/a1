@@ -4,46 +4,46 @@
 #include <string>
 #include <iostream>
 #include <fstream>
+#include <sys/types.h>
 
 #include <curl/curl.h>
 
 #include <a1/core/version.hpp>
 
 namespace a1pm::curl {
-static size_t write_callback(void* contents, size_t size, size_t nmemb, void* userp) {
+inline size_t write_callback(void* contents, size_t size,
+							 size_t nmemb, void* userp)
+{
     std::ofstream* outFile = static_cast<std::ofstream*>(userp);
     size_t totalSize = size * nmemb;
     outFile->write(static_cast<char*>(contents), totalSize);
     return totalSize;
 }
 
-static int progress_callback(
-    void* clientp,
-    double dltotal,
-    double dlnow,
-    double ultotal,
-    double ulnow) {
+inline int progress_callback(void* clientp, double dltotal, double dlnow,
+							 double ultotal, double ulnow)
+{
     if (dltotal > 0) {
         int percent = static_cast<int>((dlnow / dltotal) * 100);
-        xmz::print("\rDownload progress:", percent, "%");
+        xmz::print("\rdownload progress:", percent, "%");
         xmz::println("");
     }
     return 0;
 }
 
-bool download_file(
-    const std::string& url,
-    const std::string& outputPath,
-    std::string& errorMsg) {
+inline bool download_file(const std::string& url,
+						  const std::string& output_path,
+						  std::string& error_msg)
+{
     CURL* curl = curl_easy_init();
     if (!curl) {
-        errorMsg = "curl_easy_init() failed";
+        error_msg = "curl_easy_init() failed";
         return false;
     }
 
-    std::ofstream outFile(outputPath, std::ios::binary);
+    std::ofstream outFile(output_path, std::ios::binary);
     if (!outFile.is_open()) {
-        errorMsg = "Unable to open the output file: " + outputPath;
+        error_msg = "unable to open the output file: " + output_path;
         curl_easy_cleanup(curl);
         return false;
     }
@@ -68,12 +68,12 @@ bool download_file(
     outFile.close();
 
     if (res != CURLE_OK) {
-        errorMsg = "curl_easy_perform() failed: " + std::string(curl_easy_strerror(res));
+        error_msg = "curl_easy_perform() failed: " + std::string(curl_easy_strerror(res));
         return false;
     }
 
     if (httpCode >= 400) {
-        errorMsg = "HTTP error code: " + std::to_string(httpCode);
+        error_msg = "HTTP error code: " + std::to_string(httpCode);
         return false;
     }
     xmz::println("");

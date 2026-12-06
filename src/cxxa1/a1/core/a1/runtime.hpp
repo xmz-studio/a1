@@ -8,6 +8,9 @@
 #include <unordered_map>
 #include <signal.h>
 
+#define _a1_log_target a1
+#include <a1/core/log.hpp>
+
 #include <a1/core/config.hpp>
 #include <a1/core/a1/priority_manager.hpp>
 #include <a1/core/a1/get.hpp>
@@ -18,7 +21,6 @@
 #include <src/bin/bundle/bundle.hpp>
 
 #include <libxmz/io.hpp>
-#include <libxmz/log.hpp>
 
 namespace a1 {
     inline void run_monitor(int interval = 15, const char *mode_name = "Scheduled Guard") {
@@ -39,10 +41,10 @@ namespace a1 {
         int circulate = 0;
         while (true) {
             circulate++;
-            xmz::log::info("Current number of cycles:", circulate);
+            a1_log("current number of cycles: ", circulate);
             // Check lockstate
             if (check_lockstate()) {
-                xmz::log::info("It is in the lock screen state and has been dormant");
+                a1_log("it is in the lock screen state and has been dormant");
                 sleep(60);
                 continue;
             }
@@ -70,7 +72,7 @@ namespace a1 {
                 }
             }
             if (dead_pids > 0) {
-               xmz::log::info("Cleared", dead_pids, "dead PIDs from tracking");
+               a1_log("cleared", dead_pids, "dead pids from tracking");
             }
             // process adjustments
             for (const auto& [process_name, target_priority] : priority_map) {
@@ -82,13 +84,13 @@ namespace a1 {
                     int bundle_pid_result = a1::bin::bundle_pid(process_name.c_str());
                     if (bundle_pid_result != -1) {
                         pids_found.push_back(bundle_pid_result);
-                        xmz::log::info("  Process:", process_name, "exists");
+                        a1_log("  process: ", process_name, "exists");
                     } else {
                         // fall back to searching in process list
                         for (const auto& [pid, name] : processes) {
                             if (name == process_name) {
                                 pids_found.push_back(pid);
-                                xmz::log::info("  Process:", process_name, "exists");
+                                a1_log("  process: ", process_name, "exists");
                             }
                         }
                     }
@@ -97,7 +99,7 @@ namespace a1 {
                     for (const auto& [pid, name] : processes) {
                         if (name == process_name) {
                             pids_found.push_back(pid);
-                            xmz::log::info("  Process:", name, "is", process_name);
+                            a1_log("  process: ", name, "is", process_name);
                         }
                     }
                 }
@@ -123,7 +125,7 @@ namespace a1 {
                     // adjust the process
                     if (adjust_process_auto(pid, process_name.c_str(), std::to_string(target_priority).c_str()) == 0) {
                         processed_pids[pid] = true;
-                        xmz::log::info("  PID:", pid, "priority value", current_nice, "->", target_nice);
+                        a1_log("  pid: ", pid, "priority value", current_nice, "->", target_nice);
                     }
                 }
             }

@@ -5,9 +5,11 @@
 #include <libxmz/log.hpp>
 #include <libxmz/str.hpp>
 
+#define _a1_log_target a1mod
+#include <a1/core/log.hpp>
+
 #include <a1/core/config.hpp>
 #include <a1/core/myini.hpp>
-
 #include <a1/core/mod/core/define.hpp>
 
 namespace a1mod {
@@ -17,7 +19,7 @@ namespace a1mod {
         a1::ini::ini_parser parser;
         std::string db_path = g_jb.mod_dir + "/module.db.ini";
         if (!parser.parse_file(db_path)) {
-            xmz::log::warn("no existing module database found, creating new one");
+            a1_err_log("no existing module database found, creating new one");
             return false;
         }
         g_module_db.modules.clear();
@@ -53,11 +55,16 @@ namespace a1mod {
                 }
             }
             std::string status = parser.get(section, "status", "enabled");
-            if (status == "enabled") g_module_db.enabled_modules.push_back(entry.package);
-            else g_module_db.disabled_modules.push_back(entry.package);
+            if (status == "enabled")
+				g_module_db.enabled_modules.push_back(entry.package);
+            else
+				g_module_db.disabled_modules.push_back(entry.package);
             g_module_db.modules[entry.package] = entry;
         }
-        xmz::log::info("Loaded " + std::to_string(g_module_db.modules.size()) + " modules from database");
+        a1_log("loaded ",
+			   std::to_string(g_module_db.modules.size()),
+			   " modules from database");
         return true;
     }
 } /* namespace a1mod */
+

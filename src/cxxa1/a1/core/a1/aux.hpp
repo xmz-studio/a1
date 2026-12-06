@@ -10,27 +10,30 @@
 #include <ctime>
 #include <stdint.h>
 #include <notify.h>
+
 #include <src/bin/bundle/libproc.h>
 
-#include <libxmz/log.hpp>
+#define _a1_log_target a1
+#include <a1/core/log.hpp>
+
 #include <libxmz/aux.hpp>
 #include <libxmz/fs.hpp>
 
 namespace a1 {
     inline void init() {
-        if (seteuid(0) != 0) { xmz::log::error("seteuid(0) failed, current euid:", geteuid()); }
-        if (setuid(0) != 0) { xmz::log::error("setuid(0) failed, current uid:", getuid()); }
+        if (seteuid(0) != 0) { a1_err_log("seteuid(0) failed, current euid: ", geteuid()); }
+        if (setuid(0) != 0) { a1_err_log("setuid(0) failed, current uid: ", getuid()); }
         if (getuid() != 0) {
-            xmz::log::error("current uid:", getuid());
+            a1_err_log("current uid: ", getuid());
             return;
         }
     }
 
     inline bool is_root() {
         if (getuid() != 0 && setuid(0) != 0) {
-            xmz::log::error("setuid(0) failed! uid is", getuid());
-            xmz::log::error("euid is", geteuid());
-            xmz::log::error("uid is", getuid());
+            a1_err_log("setuid(0) failed! uid is", getuid());
+            a1_err_log("euid is", geteuid());
+            a1_err_log("uid is", getuid());
             return false;
         }
         return true;
@@ -84,7 +87,7 @@ namespace a1 {
             if (*lockstate == 1) return true;
         } else {
             if (!xmz::aux::is_file("/tmp/.a1_notifyutil_warned")) {
-                xmz::log::warn("notifyutil not found, cannot detect lock state.");
+                a1_err_log("notifyutil not found, cannot detect lock state.");
                 xmz::fs::touch("/tmp/.a1_notifyutil_warned");
             }
         }

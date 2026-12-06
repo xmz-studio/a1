@@ -5,7 +5,6 @@
 #include <map>
 
 #include <libxmz/io.hpp>
-#include <libxmz/log.hpp>
 #include <libxmz/fs.hpp>
 #include <libxmz/str.hpp>
 

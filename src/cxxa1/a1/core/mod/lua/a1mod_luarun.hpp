@@ -11,19 +11,23 @@ extern "C" {
 #include <map>
 #include <type_traits>
 
+#define _a1_log_target a1mod
+#include <a1/core/log.hpp>
+
 #include <a1/core/mod/lua/traits.hpp>
 #include <a1/core/mod/a1mod_api.hpp>
 #include <a1/core/mod/lua/api.hpp>
 
 #include <libxmz/aux.hpp>
 #include <libxmz/io.hpp>
-#include <libxmz/log.hpp>
 
 namespace a1mod {
 template<typename T>
-T get_arg(lua_State* L, int index) { return lua_traits::from_lua<typename std::decay<T>::type>::get(L, index); }
+T get_arg(lua_State* L, int index)
+{ return lua_traits::from_lua<typename std::decay<T>::type>::get(L, index); }
 template<typename... Args, size_t... Indices>
-auto get_args(lua_State* L, std::index_sequence<Indices...>) { return std::make_tuple(get_arg<Args>(L, (int)Indices + 1)...); }
+auto get_args(lua_State* L, std::index_sequence<Indices...>)
+{ return std::make_tuple(get_arg<Args>(L, (int)Indices + 1)...); }
 
 class luatime {
 public:
@@ -31,17 +35,15 @@ public:
     ~luatime() { close(); }
     luatime(const luatime&) = delete;
     luatime& operator=(const luatime&) = delete;
-    luatime(luatime&& other) noexcept 
-        : L(other.L), initialized(other.initialized) {
-        other.L = nullptr;
-        other.initialized = false;
-    }
+    luatime(luatime&& other) noexcept : L(other.L),
+										initialized(other.initialized)
+	{ other.L = nullptr; other.initialized = false; }
 
     void init() {
         if (initialized) return;
         L = luaL_newstate();
         if (!L) {
-            xmz::log::error("Failed to create Lua state");
+            a1_err_log("failed to create lua state");
             return;
         }
         luaL_openlibs(L);
@@ -63,12 +65,12 @@ public:
     bool run_script(const std::string& script) {
         if (!is_initialized()) return false;
         if (luaL_loadstring(L, script.c_str()) != LUA_OK) {
-            xmz::log::error("Load failed:", lua_tostring(L, -1));
+            a1_err_log("load failed: ", lua_tostring(L, -1));
             lua_pop(L, 1);
             return false;
         }
         if (lua_pcall(L, 0, LUA_MULTRET, 0) != LUA_OK) {
-            xmz::log::error("Execute failed:", lua_tostring(L, -1));
+            a1_err_log("execute failed: ", lua_tostring(L, -1));
             lua_pop(L, 1);
             return false;
         }
@@ -78,16 +80,16 @@ public:
     bool run_file(const std::string& filename) {
         if (!is_initialized()) return false;
         if (!xmz::aux::is_file(filename)) {
-            xmz::log::warn("File not found:", filename);
+            a1_err_log("file not found: ", filename);
             return false;
         }
         if (luaL_loadfile(L, filename.c_str()) != LUA_OK) {
-            xmz::log::error("Load failed:", lua_tostring(L, -1));
+            a1_err_log("load failed: ", lua_tostring(L, -1));
             lua_pop(L, 1);
             return false;
         }
         if (lua_pcall(L, 0, LUA_MULTRET, 0) != LUA_OK) {
-            xmz::log::error("Execute failed:", lua_tostring(L, -1));
+            a1_err_log("execute failed: ", lua_tostring(L, -1));
             lua_pop(L, 1);
             return false;
         }
@@ -128,4 +130,5 @@ private:
         lua_setglobal(L, "a1");
     }
 };
-} /* a1mod */
+} /* namespace a1mod */
+

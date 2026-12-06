@@ -12,7 +12,11 @@
 #include <sys/stat.h>
 #include <ctime>
 #include <notify.h>
+
 #include <src/bin/bundle/libproc.h>
+
+#define _a1_log_target a1
+#include <a1/core/log.hpp>
 
 #include <a1/core/config.hpp>
 #include <a1/core/a1cfg.hpp>
@@ -21,7 +25,6 @@
 #include <a1/core/a1/all.hpp>
 
 #include <libxmz/io.hpp>
-#include <libxmz/log.hpp>
 #include <libxmz/fs.hpp>
 #include <libxmz/aux.hpp>
 
@@ -71,8 +74,8 @@ namespace a1 {
     inline void adjust_launchd(int priority) {
         xmz::println("Adjusting launchd priority...");
         int launchd_pid = 1;
-        if (set::priority(launchd_pid, priority)) xmz::log::info("Set launchd priority to jetsam", priority);
-        else xmz::log::error("Failed to adjust launchd priority");
+        if (set::priority(launchd_pid, priority)) a1_log("set launchd priority to jetsam", priority);
+        else a1_err_log("failed to adjust launchd priority");
     }
 
     // compatible interface
