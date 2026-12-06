@@ -60,7 +60,7 @@ export CXXFLAGS="\
   -target arm64-apple-ios15 \
   -miphoneos-version-min=15 \
   -isysroot ${SDKROOT} \
-  -O2 -march=armv8-a \
+  -std=c++17 -O2 -march=armv8-a \
   -framework Foundation -framework Security \
   -I${cxxa1_src_path} -I. -Isrc/cxxa1 -Isrc/bin/bundle -Isrc/bin -I${src_path}/gui -I${src_path}/cxxa1 -I${src_path}/bin -I${src_path} -I${src_path}/bin/ui \
   -Ilibs/libxmz -Ilibs/lua \
