@@ -22,7 +22,6 @@ b_a1() {
         cd ${script_path}
         clang++ -ObjC++ \
          $CXXFLAGS \
-         -framework CoreFoundation \
          ${cxxa1_src_path}/src/cxxa1.cc -o cxxa1 \
          -lm ${script_path}/libs/lua/liblua.a
     else

@@ -20,7 +20,7 @@
 
 /* Apple does not allow it to be used in iOS SDK, and can only be declared manually. */
 
-#if !defined(__COREFOUNDATION_CFUSERNOTIFICATION__)
+#if defined(__COREFOUNDATION_CFUSERNOTIFICATION__)
 #define __COREFOUNDATION_CFUSERNOTIFICATION__ 1
 #include <stdint.h>
 typedef unsigned long  CFTypeID;

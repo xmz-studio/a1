@@ -11,8 +11,8 @@
 
 #define _a1_log_target a1pm
 #include <a1/core/log.hpp>
+#undef  _a1_log_target
 
-#include <a1/core/log.hpp>
 #include <a1/core/a1modcore.hpp>
 #include <a1/core/pm/a1pm_config.hpp>
 #include <a1/core/myini.hpp>

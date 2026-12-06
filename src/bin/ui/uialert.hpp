@@ -19,7 +19,7 @@
  */
 
 #pragma once
-#include "CoreFoundation/CFUserNotification.hpp"
+#include "CFUserNotification.hpp"
 #include <Foundation/Foundation.h>
 #include <climits>
 #include <cstdio>

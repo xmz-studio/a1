@@ -2,6 +2,7 @@
 #pragma once
 #define _a1_log_target a1ctl
 #include <a1/core/log.hpp>
+#undef  _a1_log_target
 
 #include <a1/core/myini.hpp>
 #include <a1/core/set_defaults.hpp>

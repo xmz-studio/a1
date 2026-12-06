@@ -8,6 +8,7 @@
 
 #define _a1_log_target a1tool
 #include <a1/core/log.hpp>
+#undef  _a1_log_target
 
 namespace a1ctl {
 class lock_manager {

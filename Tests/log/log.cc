@@ -1,6 +1,6 @@
 /* log.cc */
 #define _a1_log_target a1test
-#include <cxxa1/core/log.hpp>
+#include <a1/core/log.hpp>
 
 int main()
 {

@@ -4,6 +4,7 @@
 
 #define _a1_log_target a1ctl
 #include <a1/core/log.hpp>
+#undef  _a1_log_target
 
 #include <a1/core/ctl/aux.hpp>
 #include <a1/core/config.hpp>
