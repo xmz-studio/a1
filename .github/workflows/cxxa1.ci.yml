@@ -5,6 +5,10 @@ on:
   push:
   pull_request:
 
+concurrency:
+  group: bump-version-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: macos-latest
@@ -70,7 +74,15 @@ jobs:
           if git push origin HEAD:main; then
             break
           fi
-          git pull --rebase origin main
+          git fetch origin main
+          if ! git pull --rebase origin main; then
+            git rebase --abort
+            git reset --hard origin/main
+            source ci/generate-version.sh
+            generate_version all --is-ci-bot
+            git add version.ini src/cxxa1/a1/core/version.hpp src/gui/Info.plist
+            git diff --staged --quiet || git commit -m "chore: bump version [skip ci]"
+          fi
           sleep $((i * 3))
           if [ "$i" = "5" ]; then
             exit 1
