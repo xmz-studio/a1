@@ -35,8 +35,9 @@ b_a1() {
              -lm ${script_path}/libs/lua/liblua.a
         fi
     fi
-    sign bin cxxa1
+
     $STRIP cxxa1
+    sign bin cxxa1
     sign -c cxxa1 uialert.ens.xml
 }
 

@@ -28,22 +28,22 @@ namespace a1ctl {
 
 	inline void compat_mode(const bool opt)
 	{
-		using xmz::aux::parselink;
+		using xmz::aux::resolveln;
 		a1::config::jb_path g_jb;
 		if (opt == true) {
 			update_config("compat_mode", true);
 			const char *jbenv_cstr = std::getenv("jbenv");
 			std::string jbenv = jbenv_cstr ? jbenv_cstr : "";
 			if (jbenv == "iphoneos-arm64e") {
-				if (xmz::aux::path_exist(parselink(g_jb.jb)) == 1)
+				if (xmz::aux::path_exist(resolveln(g_jb.jb)) == 1)
 					return;
-				if (xmz::aux::path_exist(parselink(g_jb.jb + "/var/jb")) == 1)
+				if (xmz::aux::path_exist(resolveln(g_jb.jb + "/var/jb")) == 1)
 					xmz::fs::mklndir(g_jb.jb, g_jb.jb + "/var/jb");
-				if (xmz::aux::path_exist(parselink(g_jb.jb + "/var/a1")) == 1)
+				if (xmz::aux::path_exist(resolveln(g_jb.jb + "/var/a1")) == 1)
 					xmz::fs::mklndir(g_jb.a1_dir, g_jb.jb + "/var/");
-				if (xmz::aux::path_exist(parselink(g_jb.jb + "/rootfs")) == 0)
+				if (xmz::aux::path_exist(resolveln(g_jb.jb + "/rootfs")) == 0)
 					if (xmz::aux::path_exist(
-					        parselink(g_jb.jb + "/rootfs/var/a1")) == 1)
+					        resolveln(g_jb.jb + "/rootfs/var/a1")) == 1)
 						xmz::fs::mklndir(g_jb.a1_dir,
 						                 g_jb.jb + "/rootfs/var/a1");
 				a1_log(
