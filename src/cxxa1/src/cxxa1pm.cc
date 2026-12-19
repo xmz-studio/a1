@@ -6,11 +6,11 @@
 #include <libxmz/fs.hpp>
 #include <libxmz/io.hpp>
 
-#define _a1_log_target a1pm
-#include <a1/core/log.hpp>
-
 #include <a1/core/a1pmcore.hpp>
 #include <a1/core/lock.hpp>
+
+#define _a1_log_target a1pm
+#include <a1/core/log.hpp>
 
 std::string help_text(const std::string &myself)
 {

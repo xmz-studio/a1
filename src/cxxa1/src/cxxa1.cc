@@ -5,9 +5,6 @@
 #include <libxmz/str.hpp>
 #include <libxmz/time.hpp>
 
-#define _a1_log_target a1
-#include <a1/core/log.hpp>
-
 #include <a1/core/a1aux.hpp>
 #include <a1/core/a1core.hpp>
 #include <a1/core/config.hpp>
@@ -24,6 +21,9 @@
 #include <iostream>
 #include <string>
 #include <vector>
+
+#define _a1_log_target a1
+#include <a1/core/log.hpp>
 
 // load mod
 void load_modules(a1mod::luatime &lt)

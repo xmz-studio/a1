@@ -12,6 +12,7 @@
 #include <vector>
 
 #include <src/bin/bundle/libproc.h>
+#include <a1/core/config.hpp>
 
 #define _a1_log_target a1
 #include <a1/core/log.hpp>

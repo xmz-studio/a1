@@ -1,7 +1,4 @@
 // cxxa1ctl.cc
-#define _a1_log_target a1ctl
-#include <a1/core/log.hpp>
-
 #include <a1/core/a1ctlcore.hpp>
 #include <a1/core/lock.hpp>
 #include <a1/core/myini.hpp>
@@ -17,6 +14,9 @@
 #include <unistd.h>
 #include <unordered_map>
 #include <vector>
+
+#define _a1_log_target a1ctl
+#include <a1/core/log.hpp>
 
 inline std::string help_text(const std::string &myself)
 {

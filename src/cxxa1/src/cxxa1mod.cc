@@ -5,9 +5,6 @@
 #include <libxmz/fs.hpp>
 #include <libxmz/io.hpp>
 
-#define _a1_log_target a1mod
-#include <a1/core/log.hpp>
-
 #include <a1/core/a1modcore.hpp>
 #include <a1/core/config.hpp>
 #include <a1/core/lock.hpp>
@@ -16,6 +13,9 @@
 #include <a1/core/mod/a1mod_version.hpp>
 #include <a1/core/myini.hpp>
 #include <a1/core/version.hpp>
+
+#define _a1_log_target a1mod
+#include <a1/core/log.hpp>
 
 inline std::string help_text(const std::string &myself)
 {
