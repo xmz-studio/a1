@@ -3,13 +3,13 @@
 #include <string_view>
 #include <string>
 namespace a1::_coreapi::version {
-    inline constexpr std::string_view a1    = "2.0.0.336";
-    inline constexpr std::string_view a1ctl = "2.0.0.254";
-    inline constexpr std::string_view a1mod = "2.0.0.242";
-    inline constexpr std::string_view a1pm  = "2.0.0.230";
-    inline constexpr std::string_view a1gui = "0.1.3.152";
+    inline constexpr std::string_view a1    = "2.0.0.337";
+    inline constexpr std::string_view a1ctl = "2.0.0.255";
+    inline constexpr std::string_view a1mod = "2.0.0.243";
+    inline constexpr std::string_view a1pm  = "2.0.0.231";
+    inline constexpr std::string_view a1gui = "0.1.3.153";
     inline constexpr std::string_view gui = a1gui;
-    inline constexpr std::string_view general = "2.1.1.2";
+    inline constexpr std::string_view general = "2.1.1.3";
 }
 
 namespace a1::version {
