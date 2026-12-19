@@ -8,19 +8,18 @@
 #include <unordered_map>
 #include <vector>
 
-#define _a1_log_target a1
-#include <a1/core/log.hpp>
-
 #include <a1/core/a1/adjust_process_auto.hpp>
 #include <a1/core/a1/aux.hpp>
 #include <a1/core/a1/get.hpp>
 #include <a1/core/a1/priority_manager.hpp>
 #include <a1/core/config.hpp>
-
 #include <src/bin/bundle/bundle.hpp>
 #include <src/bin/bundle/libproc.h>
 
 #include <libxmz/io.hpp>
+
+#define _a1_log_target a1
+#include <a1/core/log.hpp>
 
 namespace a1 {
 	inline void run_monitor(int interval = 15,

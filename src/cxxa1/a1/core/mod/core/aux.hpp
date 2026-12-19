@@ -11,9 +11,6 @@
 #include <libxmz/str.hpp>
 #include <libxmz/time.hpp>
 
-#define _a1_log_target a1mod
-#include <a1/core/log.hpp>
-
 #include <a1/core/config.hpp>
 #include <a1/core/mod/a1mod_config.hpp>
 #include <a1/core/mod/a1mod_depends.hpp>
@@ -22,6 +19,9 @@
 #include <a1/core/mod/core/load_db.hpp>
 #include <a1/core/mod/core/save_db.hpp>
 #include <a1/core/myini.hpp>
+
+#define _a1_log_target a1mod
+#include <a1/core/log.hpp>
 
 namespace a1mod {
 	// Initialize module system

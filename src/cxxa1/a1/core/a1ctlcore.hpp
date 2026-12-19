@@ -1,8 +1,5 @@
 // a1ctlcore.hpp
 #pragma once
-#define _a1_log_target a1ctl
-#include <a1/core/log.hpp>
-
 #include <a1/core/ctl/all.hpp>
 #include <a1/core/myini.hpp>
 #include <a1/core/set_defaults.hpp>
@@ -12,6 +9,9 @@
 #include <libxmz/aux.hpp>
 #include <libxmz/fs.hpp>
 #include <libxmz/io.hpp>
+
+#define _a1_log_target a1ctl
+#include <a1/core/log.hpp>
 
 namespace a1ctl {
 	inline void show_config()

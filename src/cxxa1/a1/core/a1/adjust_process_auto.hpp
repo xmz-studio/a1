@@ -7,12 +7,12 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-#define _a1_log_target a1
-#include <a1/core/log.hpp>
-
 #include <a1/core/a1/set.hpp>
 #include <a1/core/a1cfg.hpp>
 #include <src/bin/bundle/bundle.hpp>
+
+#define _a1_log_target a1
+#include <a1/core/log.hpp>
 
 namespace a1 {
 	inline int adjust_process_auto_impl(int pid,

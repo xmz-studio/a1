@@ -10,12 +10,12 @@
 
 #include <libxmz/str.hpp>
 
-#define _a1_log_target a1mod
-#include <a1/core/log.hpp>
-
 #include <a1/core/config.hpp>
 #include <a1/core/mod/a1mod_version.hpp>
 #include <a1/core/myini.hpp>
+
+#define _a1_log_target a1mod
+#include <a1/core/log.hpp>
 
 namespace a1mod::depends {
 	struct dep_info {

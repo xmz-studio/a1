@@ -3,9 +3,6 @@
 #include <cstring>
 #include <string>
 
-#define _a1_log_target a1
-#include <a1/core/log.hpp>
-
 #include <a1/core/a1core.hpp>
 #include <a1/core/mod/lua/a1mod_luarun.hpp>
 #include <a1/core/set_defaults.hpp>
@@ -13,6 +10,9 @@
 #include <libxmz/aux.hpp>
 #include <libxmz/fs.hpp>
 #include <libxmz/io.hpp>
+
+#define _a1_log_target a1
+#include <a1/core/log.hpp>
 
 namespace a1::aux {
 	inline void load_modules(a1mod::luatime &lt);

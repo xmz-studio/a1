@@ -6,10 +6,10 @@
 #include <string>
 #include <sys/sysctl.h>
 
+#include <libxmz/io.hpp>
+
 #define _a1_log_target a1
 #include <a1/core/log.hpp>
-
-#include <libxmz/io.hpp>
 
 namespace a1::sys {
 	namespace _ {

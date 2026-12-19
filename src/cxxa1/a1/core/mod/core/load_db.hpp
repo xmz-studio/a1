@@ -5,12 +5,12 @@
 #include <libxmz/log.hpp>
 #include <libxmz/str.hpp>
 
-#define _a1_log_target a1mod
-#include <a1/core/log.hpp>
-
 #include <a1/core/config.hpp>
 #include <a1/core/mod/core/define.hpp>
 #include <a1/core/myini.hpp>
+
+#define _a1_log_target a1mod
+#include <a1/core/log.hpp>
 
 namespace a1mod {
 	// load the database from the file system

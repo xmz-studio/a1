@@ -1,7 +1,5 @@
 // a1modcore_api.hpp
 #pragma once
-#define _a1_log_target a1mod
-#include <a1/core/log.hpp>
 
 #include <a1/core/a1core.hpp>
 #include <a1/core/a1ctlcore.hpp>
@@ -16,6 +14,9 @@
 #include <optional>
 #include <string>
 #include <vector>
+
+#define _a1_log_target a1mod
+#include <a1/core/log.hpp>
 
 namespace a1::_modapi {
 	class a1api {

@@ -7,12 +7,12 @@
 #include <libxmz/io.hpp>
 #include <libxmz/time.hpp>
 
-#define _a1_log_target a1pm
-#include <a1/core/log.hpp>
-
 #include <a1/core/myini.hpp>
 #include <a1/core/pm/a1pm_config.hpp>
 #include <a1/core/pm/all.hpp>
+
+#define _a1_log_target a1pm
+#include <a1/core/log.hpp>
 
 namespace a1pm {
 	inline void add_repo(const std::string &url)

@@ -14,11 +14,11 @@
 #include <src/bin/bundle/libproc.h>
 #include <a1/core/config.hpp>
 
-#define _a1_log_target a1
-#include <a1/core/log.hpp>
-
 #include <libxmz/aux.hpp>
 #include <libxmz/fs.hpp>
+
+#define _a1_log_target a1
+#include <a1/core/log.hpp>
 
 namespace a1 {
 	inline void init()

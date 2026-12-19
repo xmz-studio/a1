@@ -2,9 +2,6 @@
 #pragma once
 #include <string>
 
-#define _a1_log_target a1ctl
-#include <a1/core/log.hpp>
-
 #include <a1/core/a1/kill_pid.hpp>
 #include <a1/core/a1cfg.hpp>
 #include <a1/core/config.hpp>
@@ -15,7 +12,9 @@
 #include <libxmz/aux.hpp>
 #include <libxmz/fs.hpp>
 #include <libxmz/io.hpp>
-#include <libxmz/log.hpp>
+
+#define _a1_log_target a1ctl
+#include <a1/core/log.hpp>
 
 namespace a1ctl {
 	inline void default_config()

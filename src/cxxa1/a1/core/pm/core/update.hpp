@@ -9,15 +9,15 @@
 #include <libxmz/io.hpp>
 #include <libxmz/time.hpp>
 
-#define _a1_log_target a1pm
-#include <a1/core/log.hpp>
-
 #include <a1/core/a1modcore.hpp>
 #include <a1/core/myini.hpp>
 #include <a1/core/pm/a1pm_config.hpp>
 #include <a1/core/pm/core/aux.hpp>
 #include <a1/core/pm/core/package.hpp>
 #include <a1/core/pm/download.hpp>
+
+#define _a1_log_target a1pm
+#include <a1/core/log.hpp>
 
 namespace a1pm {
 	inline int update_repo(const std::string &repo_url)

@@ -9,6 +9,7 @@ extern "C" {
 #include <string>
 #include <vector>
 
+#include <a1/core/mod/lua/traits.hpp>
 #include <a1/core/mod/a1mod_api.hpp>
 
 namespace a1mod {

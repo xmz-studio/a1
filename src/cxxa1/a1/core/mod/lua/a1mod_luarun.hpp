@@ -11,16 +11,15 @@ extern "C" {
 #include <type_traits>
 #include <vector>
 
-#define _a1_log_target a1mod
-#include <a1/core/log.hpp>
-#undef _a1_log_target
-
 #include <a1/core/mod/a1mod_api.hpp>
 #include <a1/core/mod/lua/api.hpp>
 #include <a1/core/mod/lua/traits.hpp>
 
 #include <libxmz/aux.hpp>
 #include <libxmz/io.hpp>
+
+#define _a1_log_target a1mod
+#include <a1/core/log.hpp>
 
 namespace a1mod {
 	template <typename T> T get_arg(lua_State *L, int index)
@@ -166,3 +165,6 @@ namespace a1mod {
 			}
 	};
 } /* namespace a1mod */
+#undef _a1_log_target
+#undef _a1_log_flag
+

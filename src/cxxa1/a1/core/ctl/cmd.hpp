@@ -3,15 +3,15 @@
 #include <cstdlib>
 #include <string>
 
-#define _a1_log_target a1ctl
-#include <a1/core/log.hpp>
-
 #include <a1/core/config.hpp>
 #include <a1/core/ctl/aux.hpp>
 #include <a1/core/ctl/update_config.hpp>
 
 #include <libxmz/aux.hpp>
 #include <libxmz/fs.hpp>
+
+#define _a1_log_target a1ctl
+#include <a1/core/log.hpp>
 
 namespace a1ctl {
 	inline void set_auto_apply(const bool opt)

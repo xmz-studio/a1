@@ -14,10 +14,6 @@
 #include <vector>
 
 #include <src/bin/bundle/libproc.h>
-
-#define _a1_log_target a1
-#include <a1/core/log.hpp>
-
 #include <a1/core/a1/all.hpp>
 #include <a1/core/a1cfg.hpp>
 #include <a1/core/config.hpp>
@@ -27,6 +23,9 @@
 #include <libxmz/aux.hpp>
 #include <libxmz/fs.hpp>
 #include <libxmz/io.hpp>
+
+#define _a1_log_target a1
+#include <a1/core/log.hpp>
 
 namespace a1 {
 	// default system list
