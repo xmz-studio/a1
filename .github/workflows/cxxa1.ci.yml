@@ -59,6 +59,8 @@ jobs:
       run: |
         git config user.name "github-actions[bot]"
         git config user.email "github-actions[bot]@users.noreply.github.com"
+        git checkout -- .
+        git clean -fd
         source ci/generate-version.sh
         generate_version all --is-ci-bot
         git add version.ini src/cxxa1/a1/core/version.hpp src/gui/Info.plist
