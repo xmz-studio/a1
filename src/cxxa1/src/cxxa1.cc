@@ -2,6 +2,7 @@
 #include <libxmz/aux.hpp>
 #include <libxmz/fs.hpp>
 #include <libxmz/io.hpp>
+#include <libxmz/log.hpp>
 #include <libxmz/str.hpp>
 #include <libxmz/time.hpp>
 
