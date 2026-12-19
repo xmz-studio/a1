@@ -11,7 +11,6 @@
 
 #define _a1_log_target a1
 #include <a1/core/log.hpp>
-#undef  _a1_log_target
 
 #include <a1/core/a1/set.hpp>
 #include <src/bin/bundle/bundle.hpp>
@@ -87,3 +86,6 @@ namespace a1 {
     inline int adjust_process_auto(const char *process_name, const char *priority) { int pid = -1; return adjust_process_auto_impl(pid, process_name, priority); }
     inline int adjust_process_auto(int pid, const char *process_name, const char *priority) { return adjust_process_auto_impl(pid, process_name, priority); }
 } /* namespace a1 */
+#undef _a1_log_target
+#undef _a1_log_flag
+

@@ -5,7 +5,6 @@
 
 #define _a1_log_target a1ctl
 #include <a1/core/log.hpp>
-#undef  _a1_log_target
 
 #include <a1/core/ctl/aux.hpp>
 #include <a1/core/config.hpp>
@@ -41,4 +40,6 @@ namespace a1ctl {
     inline void update_config_int(const std::string& key_name, int value)
 	{ _::update_config_impl(key_name, value); }
 } /* namespace a1ctl */
+#undef _a1_log_target
+#undef _a1_log_flag
 

@@ -1,0 +1,169 @@
+---
+Language: Cpp
+UseTab: ForIndentation
+TabWidth: 4
+IndentWidth: 4
+ContinuationIndentWidth: 4
+NamespaceIndentation: All
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterCaseLabel:        false
+  AfterClass:            false
+  AfterControlStatement: false
+  AfterEnum:             false
+  AfterFunction:         true
+  AfterNamespace:        false
+  AfterObjCDeclaration:  false
+  AfterStruct:           false
+  AfterUnion:            false
+  AfterExternBlock:      false
+  BeforeCatch:           false
+  BeforeElse:            false
+  BeforeLambdaBody:      false
+  BeforeWhile:           false
+  IndentBraces:          false
+  SplitEmptyFunction:    false
+  SplitEmptyRecord:      false
+AllowShortFunctionsOnASingleLine: None
+AllowShortBlocksOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortLambdasOnASingleLine: All
+AllowShortEnumsOnASingleLine: false
+AccessModifierOffset: 0
+IndentAccessModifiers: true
+PointerAlignment: Right
+DerivePointerAlignment: false
+SpaceAfterCStyleCast: false
+SpaceBeforeParens: ControlStatements
+SpaceAfterControlStatementKeyword: true
+SpaceBeforeAssignmentOperators: true
+SpaceInEmptyParentheses: false
+SpacesInAngles: false
+SpacesInCStyleCastParentheses: false
+SpacesInParentheses: false
+SpacesInSquareBrackets: false
+SpaceAfterTemplateKeyword: true
+SpaceBeforeCpp11BracedList: false
+SpacesBeforeTrailingComments: 1
+Cpp11BracedListStyle: true
+SpaceBeforeCtorInitializerColon: true
+SpaceBeforeInheritanceColon: true
+ColumnLimit: 80
+BinPackArguments: false
+BinPackParameters: false
+AlignAfterOpenBracket: Align
+AllowAllParametersOfDeclarationOnNextLine: true
+AllowAllArgumentsOnNextLine: true
+BreakConstructorInitializers: BeforeColon
+ConstructorInitializerIndentWidth: 4
+PackConstructorInitializers: Never
+BreakInheritanceList: BeforeColon
+MaxEmptyLinesToKeep: 2
+EmptyLineBeforeAccessModifier: Never
+EmptyLineAfterAccessModifier: Never
+SeparateDefinitionBlocks: Always
+ReflowComments: false
+AlignTrailingComments: true
+CommentPragmas: '^[[:space:]]*NOLINT'
+IndentPPDirectives: None
+AlignEscapedNewlines: Left
+BreakBeforeTernaryOperators: true
+AlignOperands: AlignAfterOperator
+IndentCaseLabels: false
+IndentCaseBlocks: false
+IndentGotoLabels: false
+IndentWrappedFunctionNames: false
+BreakStringLiterals: false
+PenaltyReturnTypeOnItsOwnLine: 60
+AlwaysBreakTemplateDeclarations: MultiLine
+AlwaysBreakAfterReturnType: None
+
+---
+Language: ObjC
+UseTab: ForIndentation
+TabWidth: 4
+IndentWidth: 4
+ContinuationIndentWidth: 4
+NamespaceIndentation: All
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterCaseLabel:        false
+  AfterClass:            false
+  AfterControlStatement: false
+  AfterEnum:             false
+  AfterFunction:         true
+  AfterNamespace:        false
+  AfterObjCDeclaration:  false
+  AfterStruct:           false
+  AfterUnion:            false
+  AfterExternBlock:      false
+  BeforeCatch:           false
+  BeforeElse:            false
+  BeforeLambdaBody:      false
+  BeforeWhile:           false
+  IndentBraces:          false
+  SplitEmptyFunction:    false
+  SplitEmptyRecord:      false
+AllowShortBlocksOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortLambdasOnASingleLine: All
+AllowShortEnumsOnASingleLine: false
+AccessModifierOffset: 0
+IndentAccessModifiers: true
+PointerAlignment: Right
+DerivePointerAlignment: false
+SpaceAfterCStyleCast: false
+SpaceBeforeParens: ControlStatements
+SpaceAfterControlStatementKeyword: true
+SpaceBeforeAssignmentOperators: true
+SpaceInEmptyParentheses: false
+SpacesInAngles: false
+SpacesInCStyleCastParentheses: false
+SpacesInParentheses: false
+SpacesInSquareBrackets: false
+SpaceAfterTemplateKeyword: true
+SpaceBeforeCpp11BracedList: false
+SpacesBeforeTrailingComments: 1
+Cpp11BracedListStyle: true
+SpaceBeforeCtorInitializerColon: true
+SpaceBeforeInheritanceColon: true
+ColumnLimit: 80
+BinPackArguments: false
+BinPackParameters: false
+AlignAfterOpenBracket: Align
+AllowAllParametersOfDeclarationOnNextLine: true
+AllowAllArgumentsOnNextLine: true
+BreakConstructorInitializers: BeforeColon
+ConstructorInitializerIndentWidth: 4
+PackConstructorInitializers: Never
+BreakInheritanceList: BeforeColon
+MaxEmptyLinesToKeep: 2
+EmptyLineBeforeAccessModifier: Never
+EmptyLineAfterAccessModifier: Never
+SeparateDefinitionBlocks: Always
+ReflowComments: false
+AlignTrailingComments: true
+CommentPragmas: '^[[:space:]]*NOLINT'
+IndentPPDirectives: None
+AlignEscapedNewlines: Left
+BreakBeforeTernaryOperators: true
+AlignOperands: AlignAfterOperator
+IndentCaseLabels: false
+IndentCaseBlocks: false
+IndentGotoLabels: false
+IndentWrappedFunctionNames: false
+BreakStringLiterals: false
+PenaltyReturnTypeOnItsOwnLine: 60
+AlwaysBreakTemplateDeclarations: MultiLine
+AlwaysBreakAfterReturnType: None
+ObjCBlockIndentWidth: 4
+ObjCSpaceAfterProperty: false
+ObjCSpaceBeforeProtocolList: true
+ObjCBinPackProtocolList: Never
+ObjCBreakBeforeNestedBlockParam: true
+AllowShortFunctionsOnASingleLine: None
+

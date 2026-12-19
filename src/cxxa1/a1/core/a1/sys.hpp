@@ -8,7 +8,6 @@
 
 #define _a1_log_target a1
 #include <a1/core/log.hpp>
-#undef  _a1_log_target
 
 #include <libxmz/io.hpp>
 
@@ -97,3 +96,6 @@ namespace a1::sys {
 
     inline swap_usage_info get_vm_swapusage_info() { return _::query_vm_swapusage(); }
 } /* namespace a1::sys */
+#undef _a1_log_target
+#undef _a1_log_flag
+

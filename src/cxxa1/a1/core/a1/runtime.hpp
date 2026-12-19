@@ -10,7 +10,6 @@
 
 #define _a1_log_target a1
 #include <a1/core/log.hpp>
-#undef  _a1_log_target
 
 #include <a1/core/config.hpp>
 #include <a1/core/a1/priority_manager.hpp>
@@ -145,3 +144,6 @@ namespace a1 {
         }
     }
 } /* namespace a1 */
+#undef _a1_log_target
+#undef _a1_log_flag
+

@@ -15,7 +15,6 @@
 
 #define _a1_log_target a1
 #include <a1/core/log.hpp>
-#undef  _a1_log_target
 
 #include <libxmz/aux.hpp>
 #include <libxmz/fs.hpp>
@@ -117,3 +116,6 @@ namespace a1 {
         return reload_needed;
     }
 } /* namespace a1 */
+#undef _a1_log_target
+#undef _a1_log_flag
+

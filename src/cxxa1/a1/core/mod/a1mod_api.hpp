@@ -2,7 +2,6 @@
 #pragma once
 #define _a1_log_target a1mod
 #include <a1/core/log.hpp>
-#undef  _a1_log_target
 
 #include <a1/core/a1core.hpp>
 #include <a1/core/a1ctlcore.hpp>
@@ -127,4 +126,7 @@ private:
 } // namespace a1::_modapi
 
 namespace a1mod { namespace apis = a1::_modapi; }
+
+#undef _a1_log_target
+#undef _a1_log_flag
 

@@ -209,4 +209,6 @@ namespace a1pm {
         return 0;
     }
 } /* namespace a1pm */
+#undef _a1_log_target
+#undef _a1_log_flag
 
