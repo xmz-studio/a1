@@ -63,8 +63,27 @@ jobs:
         generate_version all --is-ci-bot
         git add version.ini src/cxxa1/a1/core/version.hpp src/gui/Info.plist
         git diff --staged --quiet || git commit -m "chore: bump version [skip ci]"
-        git push
-        git push -f --tags
+
+        for i in 1 2 3 4 5; do
+          if git push origin HEAD:main; then
+            break
+          fi
+          git pull --rebase origin main
+          sleep $((i * 3))
+          if [ "$i" = "5" ]; then
+            exit 1
+          fi
+        done
+
+        for i in 1 2 3 4 5; do
+          if git push -f --tags; then
+            break
+          fi
+          sleep $((i * 3))
+          if [ "$i" = "5" ]; then
+            exit 1
+          fi
+        done
 
     - name: Build and Package
       run: |
