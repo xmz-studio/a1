@@ -19,9 +19,9 @@
  */
 
 #pragma once
-#include <libxmz/io.hpp>
 #include <errno.h>
 #include <fcntl.h>
+#include <libxmz/io.hpp>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -33,53 +33,57 @@
 inline volatile sig_atomic_t timeout_expired = 0;
 inline volatile sig_atomic_t alarm_fired = 0;
 
-inline void sigalarm_handler(int sig) {
-    (void)sig;
-    timeout_expired = 1;
-    alarm_fired = 1;
+inline void sigalarm_handler(int sig)
+{
+	(void)sig;
+	timeout_expired = 1;
+	alarm_fired = 1;
 }
 
 // Add a general signal processor for EINTR retry
-inline void sig_ignore(int sig) {
-    (void)sig;
-    // it is only used to interrupt flock, not for other processing
+inline void sig_ignore(int sig)
+{
+	(void)sig;
+	// it is only used to interrupt flock, not for other processing
 }
 
 // Package flock system calls and automatically process EINTR retry (except for timeout)
-inline int flock_with_retry(int fd, int operation, int timeout, int *was_timeout) {
-    struct sigaction sa, old_sigalrm, old_sigint, old_sigterm;
-    int ret;
+inline int
+flock_with_retry(int fd, int operation, int timeout, int *was_timeout)
+{
+	struct sigaction sa, old_sigalrm, old_sigint, old_sigterm;
+	int ret;
 
-    *was_timeout = 0;
-    // set up a signal processor so that flock can be interrupted
-    sa.sa_handler = sig_ignore;
-    sigemptyset(&sa.sa_mask);
-    sa.sa_flags = 0;
-    sigaction(SIGINT, &sa, &old_sigint);
-    sigaction(SIGTERM, &sa, &old_sigterm);
+	*was_timeout = 0;
+	// set up a signal processor so that flock can be interrupted
+	sa.sa_handler = sig_ignore;
+	sigemptyset(&sa.sa_mask);
+	sa.sa_flags = 0;
+	sigaction(SIGINT, &sa, &old_sigint);
+	sigaction(SIGTERM, &sa, &old_sigterm);
 
-    if (timeout > 0) {
-        sa.sa_handler = sigalarm_handler;
-        sigaction(SIGALRM, &sa, &old_sigalrm);
-        alarm_fired = 0;
-        alarm((unsigned int)timeout);
-    }
-    // retry cycle: EINTR and retry if the interruption is not caused by timeout
-    do {
-        ret = flock(fd, operation);
-    } while (ret < 0 && errno == EINTR && !alarm_fired);
+	if (timeout > 0) {
+		sa.sa_handler = sigalarm_handler;
+		sigaction(SIGALRM, &sa, &old_sigalrm);
+		alarm_fired = 0;
+		alarm((unsigned int)timeout);
+	}
+	// retry cycle: EINTR and retry if the interruption is not caused by timeout
+	do {
+		ret = flock(fd, operation);
+	} while (ret < 0 && errno == EINTR && !alarm_fired);
 
-    if (timeout > 0) {
-        alarm(0);
-        if (alarm_fired && ret < 0 && errno == EINTR) {
-            *was_timeout = 1;
-        }
+	if (timeout > 0) {
+		alarm(0);
+		if (alarm_fired && ret < 0 && errno == EINTR) {
+			*was_timeout = 1;
+		}
 
-        sigaction(SIGALRM, &old_sigalrm, NULL);
-    }
+		sigaction(SIGALRM, &old_sigalrm, NULL);
+	}
 
-    sigaction(SIGINT, &old_sigint, NULL);
-    sigaction(SIGTERM, &old_sigterm, NULL);
+	sigaction(SIGINT, &old_sigint, NULL);
+	sigaction(SIGTERM, &old_sigterm, NULL);
 
-    return ret;
+	return ret;
 }

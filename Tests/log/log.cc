@@ -10,5 +10,3 @@ int main()
 	a1_err_log("this is error message, 2 - 1 = ", a);
 	return 0;
 }
-
-

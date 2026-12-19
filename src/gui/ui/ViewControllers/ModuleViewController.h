@@ -3,7 +3,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface ModuleViewController : UIViewController <UITableViewDataSource, UITableViewDelegate, UIDocumentPickerDelegate>
+@interface ModuleViewController : UIViewController <UITableViewDataSource,
+                                                    UITableViewDelegate,
+                                                    UIDocumentPickerDelegate>
 
 @end
 

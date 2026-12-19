@@ -1,9 +1,10 @@
 // get_sys_list.hpp
 #pragma once
 #include <string>
+
 namespace a1::coreapi::lists {
-inline std::string high = []() -> std::string {
-    return R"(SpringBoard
+	inline std::string high = []() -> std::string {
+		return R"(SpringBoard
 backboardd
 syslogd
 configd
@@ -19,10 +20,10 @@ BTServer
 locationd
 mediaserverd
 )";
-}();
+	}();
 
-inline std::string low = []() -> std::string {
-    return R"(cloudd
+	inline std::string low = []() -> std::string {
+		return R"(cloudd
 itunesstored
 geod
 assistantd
@@ -147,5 +148,5 @@ streaming_zip_conduit
 touchsetupd
 useractivityd
 )";
-}();
+	}();
 } /* namespace a1::coreapi::lists */

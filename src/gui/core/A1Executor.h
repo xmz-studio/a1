@@ -2,8 +2,8 @@
 #ifndef A1_EXECUTOR_H
 #define A1_EXECUTOR_H
 
-#import <Foundation/Foundation.h>
 #import "A1Constants.h"
+#import <Foundation/Foundation.h>
 
 NS_ASSUME_NONNULL_BEGIN
 @interface A1Executor : NSObject
@@ -22,7 +22,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (NSArray<NSString *> *)priorityListForType:(A1PriorityType)type;
 - (NSDictionary<NSString *, NSString *> *)customPriorityMap;
-- (void)addPriority:(NSString *)process type:(A1PriorityType)type value:(nullable NSString *)value;
+- (void)addPriority:(NSString *)process
+               type:(A1PriorityType)type
+              value:(nullable NSString *)value;
 - (void)removePriority:(NSString *)process;
 - (void)clearPriorityList:(A1PriorityType)type;
 
