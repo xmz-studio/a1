@@ -165,6 +165,6 @@ namespace a1mod {
 			}
 	};
 } /* namespace a1mod */
+
 #undef _a1_log_target
 #undef _a1_log_flag
-

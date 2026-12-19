@@ -11,8 +11,8 @@
 #include <unordered_map>
 #include <vector>
 
-#include <src/bin/bundle/libproc.h>
 #include <a1/core/config.hpp>
+#include <src/bin/bundle/libproc.h>
 
 #include <libxmz/aux.hpp>
 #include <libxmz/fs.hpp>

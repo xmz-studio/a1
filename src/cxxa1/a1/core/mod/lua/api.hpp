@@ -9,8 +9,8 @@ extern "C" {
 #include <string>
 #include <vector>
 
-#include <a1/core/mod/lua/traits.hpp>
 #include <a1/core/mod/a1mod_api.hpp>
+#include <a1/core/mod/lua/traits.hpp>
 
 namespace a1mod {
 	static int lua_GetProcessPid(lua_State *L)
